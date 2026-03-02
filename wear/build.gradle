@@ -6,262 +6,90 @@ repositories {
 }
 apply plugin: 'com.android.application'
 apply plugin: 'de.mannodermaus.android-junit5'
+
 android {
     namespace 'uk.org.openseizuredetector.aw'
-    compileSdk 34
+    compileSdk 35
+
     packagingOptions {
         resources.excludes.add("META-INF/*")
         resources.excludes.add("google/protobuf/field_mask.proto")
-
     }
+
     defaultConfig {
         applicationId "uk.org.openseizuredetector.aw"
         minSdk 30
         targetSdk 34
-        //noinspection OldTargetApi
         multiDexEnabled true
-        versionCode 1
-        versionName '1.0.0g'
-        testFunctionalTest true
-        testHandleProfiling true
+        versionCode 3
+        versionName '1.0.0i'
         testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
         testApplicationId 'uk.org.openseizuredetector.aw'
-        testInstrumentationRunnerArguments useTestStorageService: 'true'
         testInstrumentationRunnerArgument "runnerBuilder", "de.mannodermaus.junit5.AndroidJUnit5Builder"
-        // The following argument makes the Android Test Orchestrator run its
-        // "pm clear" command after each test invocation. This command ensures
-        // that the app's state is completely cleared between tests.
-        testInstrumentationRunnerArguments clearPackageData: 'true'
-
     }
 
     sourceSets {
         main {
-            // We gaan vanuit AndroidWear_SD/wear TWEE mappen omhoog naar de hoofdmap,
-            // en dan omlaag naar Android_Pebble_SD
-            java.srcDirs += ["../../Android_Pebble_SD/app/src/main/java"]
-        }
-    }
-    testOptions {
-        unitTests.all {
-            execution 'ANDROIDX_TEST_ORCHESTRATOR'
-            useJUnitPlatform() {// <--- this is the important part
-                includeTags("fast", "smoke & feature-a")
-                // excludeTags("slow", "ci")
-                includeEngines("junit-jupiter")
-                // excludeEngines("junit-vintage")
-            }
-            systemProperty("junit.jupiter.conditions.deactivate", "*")
-            systemProperty("junit.jupiter.extensions.autodetection.enabled", true)
-            systemProperty("junit.jupiter.testinstance.lifecycle.default", "per_class")
-        }
-    }
-    buildTypes {
-        release {
-            minifyEnabled false
-            proguardFiles getDefaultProguardFile('proguard-android.txt'), 'proguard-rules.pro'
-        }
-        debug {
-            applicationIdSuffix = ""
-            signingConfig signingConfigs.debug
-            debuggable true
-            proguardFiles getDefaultProguardFile('proguard-android.txt')
-            multiDexEnabled true
-        }
-        benchmark {
-            signingConfig signingConfigs.debug
-            matchingFallbacks = ['release']
-            debuggable false
-        }
-        releaseStaging {
-            debuggable true // <- add this line
-            applicationIdSuffix ".releaseStaging"
-            versionNameSuffix "-STAGING"
-            matchingFallbacks = ['release']
-        }
-        connectedAndroidTest{
-            debuggable true
-            applicationIdSuffix ".test"
+            java.srcDirs = [
+                    'src/main/java',
+                    '../../OpenSeizureDetector/app/src/main/java'
+            ]
         }
     }
     compileOptions {
         targetCompatibility JavaVersion.VERSION_17
         sourceCompatibility JavaVersion.VERSION_17
     }
-    buildToolsVersion '34.0.0'
-    flavorDimensions 'Test', 'Debug'
-    productFlavors {
-        Test {
-            dimension 'Test'
-        }
-        DebugMode {
-            dimension 'Debug'
-        }
-    }
 }
 
-
-configurations {
-    configureEach {
-        exclude group: 'androidx.lifecycle', module: 'lifecycle-viewmodel-ktx'
-        exclude group: 'androidx.lifecycle', module: 'jetified-lifecycle-viewmodel-ktx'
-        exclude group: 'com.google.protobuf', module: 'protobuf-javalite'
-        exclude group:'com.google.api.grpc',module:'proto-google-common-protos'
-    }
-}
-junitPlatform {
-    // Don't raise errors about incorrect configuration
-    // of JUnit 5 instrumentation tests
-    instrumentationTests {
-        integrityCheckEnabled = false
-    }
-}
-
-tasks.withType(Test).configureEach { useJUnitPlatform() }
 dependencies {
+    // Samsung Health SDK (CRITICAL)
+    implementation fileTree(dir: 'src/main/libs', include: ['*.aar', '*.jar'])
 
+    // SSH & Network
+    implementation 'com.jcraft:jsch:0.1.55'
     implementation 'io.netty:netty-tcnative-boringssl-static:2.0.61.Final'
-    implementation 'com.google.protobuf:protobuf-java-util:4.0.0-rc-2'
-    implementation 'io.grpc:grpc-all:1.56.1'
-    implementation fileTree(dir: './src/main/libs', include: ['*.aar', '*.jar'], exclude: [])
+    
+    // Protobuf & gRPC
+    implementation 'com.google.protobuf:protobuf-javalite:3.25.1'
+    implementation 'io.grpc:grpc-okhttp:1.56.1'
+    implementation 'io.grpc:grpc-protobuf-lite:1.56.1'
+    implementation 'io.grpc:grpc-stub:1.56.1'
+    
+    // Firebase & Network
     implementation 'com.android.volley:volley:1.2.1'
-    implementation 'com.google.firebase:firebase-firestore:26.1.0'
+    implementation 'com.google.firebase:firebase-auth:22.3.1'
+    implementation 'com.google.firebase:firebase-firestore:24.10.3'
+    
+    // Machine Learning & Analysis
     implementation 'com.google.android.gms:play-services-tflite-java:16.4.0'
-    implementation 'com.google.ai.edge.litert:litert-api:1.4.1'
-    androidTestUtil 'androidx.test:orchestrator:1.4.2'
-
-
-    androidTestImplementation 'androidx.test:runner:1.6.0-alpha04'
-    androidTestImplementation 'androidx.test:rules:1.6.0-alpha01'
-    // Optional -- UI testing with Espresso
-    androidTestImplementation 'androidx.test.espresso:espresso-core:3.6.0-alpha01'
-    // Optional -- UI testing with UI Automator
-    // debugImplementation 'androidx.test.uiautomator:uiautomator-v18:2.2.0-alpha1'
-    // Optional -- UI testing with Compose
-    androidTestImplementation 'androidx.compose.ui:ui-test-junit4-android:1.6.0-alpha07'
-
-    androidTestImplementation 'androidx.test:orchestrator:1.5.0-alpha01'
-    androidTestImplementation 'org.junit.platform:junit-platform-commons:1.10.0'
-    androidTestImplementation 'org.junit.platform:junit-platform-console:1.10.0'
-    androidTestImplementation 'org.junit.jupiter:junit-jupiter:5.10.0'
-    androidTestImplementation 'org.junit.jupiter:junit-jupiter-params:5.10.0'
-    constraints {
-        implementation("org.jetbrains.kotlin:kotlin-stdlib-jdk7:1.8.0") {
-            because("kotlin-stdlib-jdk7 is now a part of kotlin-stdlib")
-        }
-        implementation("org.jetbrains.kotlin:kotlin-stdlib-jdk8:1.8.0") {
-            because("kotlin-stdlib-jdk8 is now a part of kotlin-stdlib")
-        }
-        implementation("org.jetbrains.kotlin:modules kotlin-compiler-embeddable-1.8.21")
-                {
-                    because("kotlin-compiler-embeddable is now a part of kotlin-stdlib")
-                }
-        implementation("com.google.protobuf:protobuf-javalite jetified-protobuf-java-3.21.8")
-                {
-                    because("protobuf-java is now a part of kotlin-stdlib")
-                }
-    }
-    //noinspection GradleDependency
-    androidTestImplementation 'androidx.benchmark:benchmark-macro-junit4:1.1.1'
-    implementation "androidx.multidex:multidex:2.0.1"
     implementation 'com.github.wendykierp:JTransforms:3.1'
-    implementation 'com.google.android.gms:play-services-wearable:18.1.0'
-    implementation compileOnly('com.google.android.support:wearable:2.9.0')
-    implementation compileOnly('com.google.android.wearable:wearable:2.9.0')
-    implementation 'androidx.health:health-services-client:1.1.0-alpha01'
-    implementation 'com.google.android.libraries.healthdata:health-data-api:1.1.0-alpha01'
-    //noinspection GradleDependency
-    implementation 'androidx.health.connect:connect-client:1.0.0-alpha11'
-    implementation 'com.google.android.gms:play-services-fitness:21.1.0'
-    implementation 'com.google.android.gms:play-services-auth:20.7.0'
-    implementation 'io.reactivex.rxjava3:rxjava:3.1.6'
-    implementation 'io.reactivex.rxjava3:rxandroid:3.0.2'
-    implementation 'androidx.constraintlayout:constraintlayout:2.1.4'
-    implementation 'androidx.core:core-ktx:1.12.0'
-    implementation 'androidx.fragment:fragment-ktx:1.6.1'
-
-
-    // Wear
+    
+    // Health & Background
+    implementation 'androidx.health:health-services-client:1.1.0-rc01'
+    implementation "androidx.work:work-runtime:2.8.1"
+    implementation "androidx.work:work-multiprocess:2.8.1"
+    
+    // UI & Wear OS Core
     implementation 'androidx.wear:wear:1.3.0'
-    // Health Services
-    // Used to bridge between Futures and coroutines
-    //implementation 'com.google.guava:guava:32.1.1-jre'
-    implementation "androidx.concurrent:concurrent-futures-ktx:1.1.0"
-
-    // Lifecycle
-    implementation 'androidx.lifecycle:lifecycle-runtime-ktx:2.6.2'
-    implementation 'androidx.lifecycle:lifecycle-service:2.6.2'
-
-    // Material
-    implementation 'com.google.android.material:material:1.10.0'
-
-    implementation 'androidx.appcompat:appcompat:1.7.0-alpha03'
+    implementation 'com.google.android.support:wearable:2.9.0'
+    compileOnly 'com.google.android.wearable:wearable:2.9.0'
+    implementation 'com.google.android.gms:play-services-wearable:18.1.0'
+    implementation 'com.google.android.material:material:1.12.0'
+    implementation 'androidx.core:core-ktx:1.12.0'
+    implementation 'androidx.appcompat:appcompat:1.6.1'
     implementation 'androidx.preference:preference:1.2.1'
+    implementation 'androidx.lifecycle:lifecycle-service:2.6.2'
+    implementation "androidx.multidex:multidex:2.0.1"
 
-    // Use to implement support for interactions from the Wearables to Phones
-    //implementation "androidx.wear:wear-phone-interactions:1.0.1"
-
-    // Use to implement support for interactions between the Wearables and Phones
-    implementation "androidx.wear:wear-remote-interactions:1.0.0"
-
-
-    // Work Manager and worker: used instead of Services
-    implementation 'androidx.work:work-runtime:2.8.1'
-    implementation 'androidx.work:work-multiprocess:2.8.1'
-    implementation 'com.google.ai.edge.litert:litert-support:0.1.0'
-
-    // Set this dependency if you want to use Mockito
-//    testImplementation 'org.mockito:mockito-core:5.3.1'
-//    // Set this dependency if you want to use Hamcrest matching
-//    testImplementation 'org.hamcrest:hamcrest-library:2.2'
-//    testImplementation 'org.robolectric:robolectric:4.10'
-//    testImplementation 'androidx.test:core:1.5.0'
-//    testImplementation 'androidx.test:rules:1.6.0-alpha01'
-//    testImplementation 'androidx.test.ext:junit:1.2.0-alpha01'
-//    testImplementation 'androidx.test:monitor:1.7.0-alpha01'
-
-
-
-    debugImplementation 'androidx.fragment:fragment-testing-manifest:1.6.1'
-    androidTestImplementation 'androidx.fragment:fragment-testing:1.6.1'
-    androidTestImplementation 'org.junit.platform:junit-platform-gradle-plugin:1.2.0'
-    androidTestImplementation 'org.junit.jupiter:junit-jupiter-api:5.10.0'
-    androidTestImplementation("de.mannodermaus.junit5:android-test-core:1.3.0")
-    androidTestRuntimeOnly("de.mannodermaus.junit5:android-test-runner:1.3.0")
-    // Firebase Core & Auth
-    implementation platform('com.google.firebase:firebase-bom:32.7.0')
-    implementation 'com.google.firebase:firebase-auth'
-
-    // Firebase UI (Specifiek voor de login schermen)
-    implementation 'com.firebaseui:firebase-ui-auth:8.0.2'
+    // Charts & Legacy Support
     implementation 'com.github.PhilJay:MPAndroidChart:v3.1.0'
-
-    // Google Play Services voor Wear OS
-    implementation 'com.google.android.gms:play-services-auth:20.7.0'
-
-    // Bluetooth 'Blessed' library (voor SdDataSourceBLE2)
     implementation 'com.github.weliem:blessed-android:2.5.0'
-
-    // MPAndroidChart (Herhaal voor de zekerheid, zorg voor 'mikephil' in imports!)
-    implementation 'com.github.PhilJay:MPAndroidChart:v3.1.0'
-
-    // Pebble Kit (Alleen nodig als je echt nog met Pebble horloges communiceert)
     implementation 'com.getpebble:pebblekit:4.0.1'
+    implementation 'com.github.RideBeeline:android-bluetooth-current-time-service:0.1.2'
 
-    implementation "com.github.RideBeeline:android-bluetooth-current-time-service:0.1.2"
-}
-// EN_GB: Dependency Resolution Strategy
-configurations.all {
-    resolutionStrategy {
-        // Force the use of the Lite version that Firebase prefers
-        force 'com.google.protobuf:protobuf-javalite:3.21.12'
-
-        // Completely exclude the heavy 'java' version to prevent duplicates
-        exclude group: 'com.google.protobuf', module: 'protobuf-java'
-
-        // Force LiteRT and exclude the old TFLite API to resolve duplicates
-        force 'com.google.ai.edge.litert:litert-api:1.4.1'
-
-        exclude group: 'org.tensorflow', module: 'tensorflow-lite-api'
-    }
+    // Testing
+    androidTestImplementation "androidx.test:runner:1.5.2"
+    androidTestImplementation "de.mannodermaus.junit5:android-test-core:1.3.0"
+    androidTestRuntimeOnly "de.mannodermaus.junit5:android-test-runner:1.3.0"
 }

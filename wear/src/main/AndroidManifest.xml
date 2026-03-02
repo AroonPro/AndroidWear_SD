@@ -1,103 +1,89 @@
 <?xml version="1.0" encoding="utf-8"?>
-<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    package="uk.org.openseizuredetector.aw">
 
-    <!-- Check whether Health Connect is installed or not -->
-    <queries>
-        <package android:name="com.google.android.apps.healthdata" />
-    </queries>
+    <!-- Privacy Attribution - Declare BEFORE application -->
+    <attribution android:tag="osd_sensors" android:label="@string/sensor_attribution_label" />
 
     <uses-feature android:name="android.hardware.type.watch" />
-    <uses-feature
-        android:name="android.software.leanback"
-        android:required="false" />
-    <uses-feature
-        android:name="android.hardware.touchscreen"
-        android:required="false" />
 
-    <uses-feature android:name="android.hardware.sensor.accelerometer" />
-    <uses-feature android:name="android.hardware.sensor.heartrate" />
-    <uses-feature android:name="android.sensor.heart_rate" />
-    <uses-feature android:name="android.hardware.sensor.heartrate.ecg" />
-    <uses-feature android:name="android.hardware.sensor.ambient_temperature" />
-    <uses-feature android:name="android.hardware.sensor.proximity" />
-    <uses-feature android:name="android.hardware.sensor.barometer" />
-
-    <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
-    <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
-    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+    <!-- Sensors & Activity -->
+    <uses-permission android:name="android.permission.BODY_SENSORS" />
+    <uses-permission android:name="android.permission.BODY_SENSORS_BACKGROUND" />
+    <uses-permission android:name="android.permission.ACTIVITY_RECOGNITION" />
+    <uses-permission android:name="android.permission.HIGH_SAMPLING_RATE_SENSORS" />
     <uses-permission android:name="android.permission.WAKE_LOCK" />
     <uses-permission android:name="android.permission.VIBRATE" />
-    <uses-permission android:name="android.permission.ACTIVITY_RECOGNITION" />
-    <uses-permission android:name="android.permission.BODY_SENSORS" />
-    <uses-permission android:name="android.permission.BODY_SENSORS_BACKGROUND"/>
-    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_HEALTH" />
+
+    <!-- Storage Access for "Hidden in plain sight" keys -->
+    <uses-permission android:name="android.permission.READ_EXTERNAL_STORAGE" />
+    <uses-permission android:name="android.permission.READ_MEDIA_IMAGES" />
+
+    <!-- Notifications -->
+    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+
+    <!-- Foreground Services -->
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
-    <uses-permission android:name="androidx.health.permission.Vo2Max.READ" />
-    <uses-permission android:name="androidx.health.permission.RespiratoryRate.READ" />
-    <uses-permission android:name="androidx.health.permission.OxygenSaturation.READ" />
-    <uses-permission android:name="androidx.health.permission.HeartRate.READ" />
-    <uses-permission android:name="android.permission.HIGH_SAMPLING_RATE_SENSORS" />
-    <uses-permission android:name="android.permission.INTERNET"/>
-    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_CONNECTED_DEVICE" />
-    <uses-permission android:name="com.samsung.permission.SSENSOR"   />
-    <uses-permission-sdk-23 android:description="@string/ssensor_description" android:label="SSENSOR"
-        android:name="com.samsung.permission.SSENSOR" android:protectionLevel="dangerous"/>
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_HEALTH" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_LOCATION" />
+
+    <!-- Health Connect / Samsung -->
+    <uses-permission android:name="android.permission.health.READ_OXYGEN_SATURATION" />
+    <uses-permission android:name="android.permission.health.READ_HEART_RATE" />
+
+    <!-- Network -->
+    <uses-permission android:name="android.permission.INTERNET" />
+    <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
+
+    <!-- Location -->
+    <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION" />
+    <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION" />
+    <uses-permission android:name="android.permission.ACCESS_BACKGROUND_LOCATION" />
 
     <application
         android:allowBackup="true"
-        android:banner="@string/app_name"
         android:icon="@drawable/icon_24x24"
-        android:label="@string/app_name"
-        android:supportsRtl="true"
-        android:theme="@style/Theme.AppCompat.NoActionBar">
-        <profileable android:shell="true" />
+        android:label="OSD Wear"
+        android:networkSecurityConfig="@xml/network_security_config"
+        android:requestLegacyExternalStorage="true"
+        android:theme="@style/Theme.OpenSeizureDetector">
 
-        <meta-data
-            android:name="com.google.android.gms.version"
-            android:value="@integer/google_play_services_version" />
         <meta-data
             android:name="com.google.android.wearable.standalone"
             android:value="true" />
 
         <activity
-            android:name=".StartUpActivity"
-            android:enabled="true"
+            android:name=".RouterActivity"
             android:exported="true"
-            android:launchMode="singleTask"
-            android:foregroundServiceType="health|location"
-            android:taskAffinity="">
+            android:theme="@android:style/Theme.NoDisplay">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
-
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
-            <intent-filter>
-                <action android:name="android.intent.action.VIEW" />
-
-                <category android:name="android.intent.category.BROWSABLE" />
-
-                <data android:scheme="uk.org.openseizuredetector.aw.wear.startwear" />
-            </intent-filter>
         </activity>
-
-        <service android:foregroundServiceType="health"
-            android:name=".AWSdService"
-            android:enabled="true"
-            android:exported="true"
-            android:launchMode="singleTask"
-            android:useAppZygote="true"/>
 
         <activity
-            android:name=".AWSdMainActivity"
+            android:name=".StartUpActivityWear"
             android:exported="true"
-            android:label="Main Activity"
-            android:taskAffinity="">
-            <intent-filter>
-                <action android:name="android.intent.action.MAIN" />
+            android:launchMode="singleTask"
+            android:showWhenLocked="true"
+            android:turnScreenOn="true"
+            android:theme="@style/Theme.OpenSeizureDetector" />
 
-                <category android:name="android.intent.category.LEANBACK_LAUNCHER" />
-            </intent-filter>
-        </activity>
+        <service
+            android:name="uk.org.openseizuredetector.openseizuredetector.AWSdService"
+            android:enabled="true"
+            android:exported="false"
+            android:foregroundServiceType="health|location" />
+
+        <activity
+            android:name="uk.org.openseizuredetector.aw.AWSdMainActivity"
+            android:exported="true" />
+
+        <activity
+            android:name=".SshConfigActivity"
+            android:exported="false"
+            android:theme="@style/Theme.OpenSeizureDetector" />
+
     </application>
-
 </manifest>

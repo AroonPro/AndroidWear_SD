@@ -2,7 +2,7 @@
 
 buildscript {
     ext {
-        agp_version = '8.1.1'
+        agp_version = '8.13.2'
     }
     repositories {
         mavenCentral()
@@ -46,6 +46,9 @@ allprojects {
         }
     }
 
+}
+
+dependencies {
 }
 
 tasks.register('clean', Delete) {

@@ -3,45 +3,88 @@
     xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    tools:context="uk.org.openseizuredetector.aw.StartUpActivity"
-    tools:deviceIds="wear_round">
+    android:background="@android:color/black"
+    android:padding="4dp"
+    tools:context="uk.org.openseizuredetector.aw.StartUpActivityWear">
+
+    <!-- Top Info Bar -->
+    <LinearLayout
+        android:id="@+id/top_bar"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="horizontal"
+        android:gravity="center">
+
+        <View
+            android:id="@+id/statusDot"
+            android:layout_width="6dp"
+            android:layout_height="6dp"
+            android:layout_marginEnd="4dp"
+            android:background="@android:drawable/presence_invisible" />
+
+        <TextView
+            android:id="@+id/versionTv"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:textColor="@android:color/darker_gray"
+            android:textSize="8sp"
+            android:text="OSD v:..." />
+
+        <TextView
+            android:id="@+id/timeTv"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="8dp"
+            android:textColor="@android:color/white"
+            android:textSize="10sp"
+            android:textStyle="bold"
+            android:text="00:00" />
+    </LinearLayout>
 
     <TextView
         android:id="@+id/statusTv"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_centerInParent="true"
+        android:text="Connecting..."
+        android:textAlignment="center"
+        android:textColor="@android:color/white"
+        android:textSize="12sp" />
+
+    <TextView
+        android:id="@+id/text1"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
+        android:layout_above="@+id/button_ok"
         android:layout_centerHorizontal="true"
-        android:layout_centerVertical="true"
-        android:text="Waiting for data..."
-        android:textAlignment="center" />
+        android:background="@android:color/holo_red_dark"
+        android:text="ALARM"
+        android:visibility="invisible"
+        android:textSize="13sp"
+        android:textStyle="bold"
+        android:textColor="@android:color/white"
+        android:padding="2dp" />
 
-    <Button
-        android:id="@+id/button_ok"
-        android:layout_width="wrap_content"
+    <LinearLayout
+        android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_above="@+id/statusTv"
-        android:layout_alignParentStart="true"
-        android:layout_marginStart="10dp"
-        android:text="@string/report_ok"
-        android:onClick="onClearAlarmClicked" />
+        android:layout_alignParentBottom="true"
+        android:orientation="horizontal"
+        android:gravity="center">
 
-    <Button
-        android:id="@+id/button_help"
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:layout_above="@+id/statusTv"
-        android:layout_alignParentEnd="true"
-        android:layout_marginEnd="10dp"
-        android:text="@string/help"
-        android:onClick="onHelpClicked" />
+        <Button
+            android:id="@+id/button_ok"
+            android:layout_width="wrap_content"
+            android:layout_height="40dp"
+            android:text="OK"
+            android:textSize="10sp" />
 
-    <ToggleButton
-        android:id="@+id/toggleButton1"
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:layout_below="@+id/statusTv"
-        android:layout_centerHorizontal="true"
-        android:textOff="@string/turn_off"
-        android:textOn="@string/turn_on" />
+        <Button
+            android:id="@+id/button_help"
+            android:layout_width="wrap_content"
+            android:layout_height="40dp"
+            android:text="SOS"
+            android:textSize="10sp" />
+    </LinearLayout>
 
 </RelativeLayout>

@@ -1,58 +1,129 @@
 <?xml version="1.0" encoding="utf-8"?>
-<RelativeLayout xmlns:android="http://schemas.android.com/apk/res/android"
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    tools:context="uk.org.openseizuredetector.StartUpActivity"
+    android:background="@android:color/black"
+    android:gravity="center_horizontal"
+    android:orientation="vertical"
+    android:padding="2dp"
+    tools:context="uk.org.openseizuredetector.aw.StartUpActivityWear"
     tools:deviceIds="wear_round">
 
+    <!-- 1. Top: Versie (met status bolletje) en Tijd -->
+    <LinearLayout
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="22dp"
+        android:gravity="center_horizontal"
+        android:orientation="vertical">
+
+        <LinearLayout
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:gravity="center_vertical"
+            android:orientation="horizontal">
+
+            <!-- WebServer Status Bolletje -->
+            <View
+                android:id="@+id/statusDot"
+                android:layout_width="6dp"
+                android:layout_height="6dp"
+                android:layout_marginEnd="4dp"
+                android:background="@android:drawable/presence_invisible" />
+
+            <TextView
+                android:id="@+id/versionTv"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:textColor="@android:color/darker_gray"
+                android:textSize="8sp"
+                tools:text="OSD v:1.0.0 🛡️" />
+        </LinearLayout>
+
+        <TextView
+            android:id="@+id/timeTv"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:textColor="@android:color/white"
+            android:textSize="14sp"
+            android:textStyle="bold"
+            tools:text="22:15" />
+    </LinearLayout>
+
+    <!-- 2. Mid-Top: Actie-knoppen -->
+    <LinearLayout
+        android:id="@+id/top_buttons"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="4dp"
+        android:orientation="horizontal">
+
+        <Button
+            android:id="@+id/button_ok"
+            style="@android:style/Widget.DeviceDefault.Button"
+            android:layout_width="92dp"
+            android:layout_height="54dp"
+            android:backgroundTint="#2E7D32"
+            android:text="✅\nI'M OK"
+            android:textColor="@android:color/white"
+            android:textSize="11sp"
+            android:textStyle="bold" />
+
+        <Button
+            android:id="@+id/button_help"
+            style="@android:style/Widget.DeviceDefault.Button"
+            android:layout_width="92dp"
+            android:layout_height="54dp"
+            android:backgroundTint="#C62828"
+            android:text="🚨\nSOS"
+            android:textColor="@android:color/white"
+            android:textSize="11sp"
+            android:textStyle="bold" />
+    </LinearLayout>
+
+    <!-- 3. Mid-Center: Status (HR/O2) -->
     <TextView
-        android:id="@+id/text"
+        android:id="@+id/statusTv"
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1"
+        android:gravity="center"
+        android:textColor="@android:color/white"
+        android:textSize="12sp"
+        tools:text="❤️ 85 SpO2: 98%\nBatt: 80% Phone: 75%" />
+
+    <!-- 4. Bottom: Alarm en Mute -->
+    <LinearLayout
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
-        android:layout_centerInParent="true"
-        android:autoSizeTextType="uniform"
-        android:text="@string/hello_round"
-        android:textAppearance="@style/TextAppearance.AppCompat.Small"
-        android:textSize="12sp" />
+        android:layout_marginBottom="12dp"
+        android:gravity="center_horizontal"
+        android:orientation="vertical">
 
-    <ToggleButton
-        android:id="@+id/toggleButton1"
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:layout_below="@+id/text"
-        android:layout_centerHorizontal="true"
-        android:checked="false"
-        android:textOff="@string/turn_off"
-        android:textOn="@string/turn_on" />
+        <TextView
+            android:id="@+id/text1"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginBottom="1dp"
+            android:background="@android:color/holo_red_dark"
+            android:paddingLeft="10dp"
+            android:paddingRight="10dp"
+            android:text="@string/fire_alarm"
+            android:textColor="@android:color/white"
+            android:textSize="13sp"
+            android:textStyle="bold"
+            android:visibility="invisible" />
 
-    <Button
-        android:id="@+id/button"
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:layout_above="@+id/text"
-        android:layout_alignParentStart="true"
-        android:layout_marginStart="20dp"
-        android:text="@string/report_ok" />
+        <ToggleButton
+            android:id="@+id/toggleButton1"
+            android:layout_width="100dp"
+            android:layout_height="38dp"
+            android:checked="false"
+            android:textOff="@string/turn_off"
+            android:textOn="@string/turn_on"
+            android:textSize="10sp"
+            style="@android:style/Widget.DeviceDefault.Button.Toggle" />
+    </LinearLayout>
 
-    <Button
-        android:id="@+id/button1"
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:layout_alignBaseline="@+id/button"
-        android:layout_alignBottom="@+id/button"
-        android:layout_toEndOf="@+id/button"
-        android:text="@string/help" />
-
-    <TextView
-        android:id="@+id/text1"
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:layout_below="@+id/toggleButton1"
-        android:layout_centerHorizontal="true"
-        android:background="@android:color/holo_red_dark"
-        android:text="@string/fire_alarm"
-        android:textColor="@android:color/black" />
-
-</RelativeLayout>
-
+</LinearLayout>
