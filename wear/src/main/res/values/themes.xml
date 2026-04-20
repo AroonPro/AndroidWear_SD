@@ -1,15 +1,10 @@
 <resources xmlns:tools="http://schemas.android.com/tools">
     <!-- Base application theme for Wear OS.
-         Forced to dark/black background because 'wit sucks' on a watch. -->
-    <style name="Theme.OpenSeizureDetector" parent="Theme.Material3.Dark.NoActionBar">
+         Fixed: Using AppCompat parent to satisfy StartUpActivityWear requirements. -->
+    <style name="Theme.OpenSeizureDetector" parent="Theme.AppCompat.NoActionBar">
         <!-- Primary brand color. -->
         <item name="colorPrimary">@color/primary</item>
-        <item name="colorOnPrimary">@color/on_primary</item>
-        <item name="colorPrimaryContainer">@color/primary_variant</item>
-
-        <!-- Secondary brand color. -->
-        <item name="colorSecondary">@color/secondary</item>
-        <item name="colorOnSecondary">@color/on_secondary</item>
+        <item name="colorAccent">@color/secondary</item>
 
         <!-- Force black background for OLED screens and battery life -->
         <item name="android:windowBackground">@color/black</item>

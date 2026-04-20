@@ -2,123 +2,119 @@
 <ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:fillViewport="true">
+    android:fillViewport="true"
+    android:background="@android:color/black">
 
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:orientation="vertical"
-        android:padding="12dp">
+        android:padding="16dp"
+        android:gravity="center_horizontal">
 
         <TextView
-            android:layout_width="match_parent"
+            android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:text="SSH Configuration"
-            android:textAlignment="center"
-            android:textSize="14sp"
-            android:textStyle="bold" />
+            android:text="SSH Config"
+            android:textColor="@android:color/white"
+            android:textStyle="bold"
+            android:textSize="14sp" />
 
         <EditText
             android:id="@+id/edit_host"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:hint="Host (IP or DNS)"
-            android:inputType="textNoSuggestions"
-            android:textSize="12sp"
-            android:minHeight="40dp"
-            android:imeOptions="actionNext"
-            android:singleLine="true" />
+            android:hint="Host"
+            android:textColor="@android:color/white"
+            android:textSize="10sp"
+            android:inputType="textNoSuggestions" />
 
         <EditText
             android:id="@+id/edit_port"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:hint="SSH Port (22)"
-            android:inputType="number"
-            android:textSize="12sp"
-            android:minHeight="40dp"
-            android:imeOptions="actionNext"
-            android:singleLine="true" />
+            android:hint="Port (22)"
+            android:textColor="@android:color/white"
+            android:textSize="10sp"
+            android:inputType="number" />
 
         <EditText
             android:id="@+id/edit_user"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:hint="User"
-            android:inputType="textNoSuggestions"
-            android:textSize="12sp"
-            android:minHeight="40dp"
-            android:imeOptions="actionNext"
-            android:singleLine="true" />
-
-        <CheckBox
-            android:id="@+id/check_adb"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:text="Enable Remote ADB (R5555)"
+            android:textColor="@android:color/white"
             android:textSize="10sp"
-            android:textColor="@android:color/holo_blue_light" />
-
-        <TextView
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="4dp"
-            android:text="Tunnels (sep by ;)"
-            android:textSize="10sp"
-            android:textColor="@android:color/darker_gray" />
+            android:inputType="textNoSuggestions" />
 
         <EditText
             android:id="@+id/edit_tunnels"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:hint="L8123:localhost:8123"
-            android:inputType="textNoSuggestions"
-            android:textSize="12sp"
-            android:minHeight="40dp"
-            android:imeOptions="actionNext"
-            android:singleLine="true" />
-
-        <TextView
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="4dp"
-            android:text="Lifecycle Webhook URL"
+            android:hint="Tunnels (L8123:loc:8123)"
+            android:textColor="@android:color/white"
             android:textSize="10sp"
-            android:textColor="@android:color/darker_gray" />
+            android:inputType="textNoSuggestions" />
 
         <EditText
             android:id="@+id/edit_webhook"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:hint="https://HA-IP:8123/api/..."
-            android:inputType="textNoSuggestions"
+            android:hint="Webhook URL"
+            android:textColor="@android:color/white"
             android:textSize="10sp"
-            android:minHeight="40dp"
-            android:imeOptions="actionDone" />
+            android:inputType="textUri" />
+
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="Paste Private Key below:"
+            android:textColor="@android:color/darker_gray"
+            android:textSize="8sp"
+            android:layout_marginTop="8dp" />
+
+        <EditText
+            android:id="@+id/edit_key_content"
+            android:layout_width="match_parent"
+            android:layout_height="80dp"
+            android:hint="-----BEGIN RSA PRIVATE KEY-----"
+            android:textColor="@android:color/white"
+            android:textSize="8sp"
+            android:gravity="top"
+            android:inputType="textMultiLine|textNoSuggestions" />
 
         <Button
             android:id="@+id/btn_import_key"
             android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="8dp"
-            android:text="Save &amp; Import"
-            android:textSize="12sp" />
+            android:layout_height="36dp"
+            android:text="Pick File (if available)"
+            android:textSize="9sp"
+            android:backgroundTint="@android:color/holo_blue_dark" />
+
+        <Button
+            android:id="@+id/btn_save_config"
+            android:layout_width="match_parent"
+            android:layout_height="36dp"
+            android:text="Save &amp; Connect"
+            android:textSize="9sp" />
 
         <Button
             android:id="@+id/btn_delete_source_key"
             android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:backgroundTint="@android:color/holo_red_dark"
-            android:text="Delete Key File"
-            android:textSize="10sp" />
+            android:layout_height="36dp"
+            android:text="Clear Key"
+            android:textSize="9sp"
+            android:backgroundTint="@android:color/holo_red_dark" />
 
         <TextView
             android:id="@+id/status_text"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="4dp"
+            android:text="Ready"
             android:textAlignment="center"
-            android:textSize="10sp" />
+            android:textColor="@android:color/darker_gray"
+            android:textSize="9sp" />
 
     </LinearLayout>
 </ScrollView>

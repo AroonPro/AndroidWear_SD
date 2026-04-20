@@ -1,5 +1,9 @@
 package uk.org.openseizuredetector.aw;
 
+import android.app.Activity;
+import android.content.ActivityNotFoundException;
+import android.content.Intent;
+import android.net.Uri;
 import android.os.Bundle;
 import android.util.Log;
 import android.widget.Button;
@@ -7,22 +11,35 @@ import android.widget.EditText;
 import android.widget.TextView;
 import android.widget.Toast;
 
+import androidx.activity.result.ActivityResultLauncher;
+import androidx.activity.result.contract.ActivityResultContracts;
 import androidx.appcompat.app.AppCompatActivity;
 
 import java.io.File;
-import java.util.ArrayList;
+import java.io.FileOutputStream;
+import java.io.InputStream;
+import java.nio.charset.StandardCharsets;
 
 import uk.org.openseizuredetector.openseizuredetector.EncryptedSettingsManager;
 import uk.org.openseizuredetector.openseizuredetector.SshCluster;
-import uk.org.openseizuredetector.openseizuredetector.SshKeyConfig;
 
 public class SshConfigActivity extends AppCompatActivity {
     private static final String TAG = "SshConfigActivity";
+    private static final String KEY_FILENAME = "id_rsa_osd";
 
-    private EditText mEditHost, mEditPort, mEditUser, mEditTunnels, mEditWebhook;
-    private Button mBtnImport, mBtnDelete;
+    private EditText mEditHost, mEditPort, mEditUser, mEditTunnels, mEditWebhook, mEditKeyContent;
+    private Button mBtnImport, mBtnSave, mBtnDelete;
     private TextView mStatusText;
     private EncryptedSettingsManager mSettingsManager;
+
+    private final ActivityResultLauncher<Intent> mFilePickerLauncher = registerForActivityResult(
+            new ActivityResultContracts.StartActivityForResult(),
+            result -> {
+                if (result.getResultCode() == Activity.RESULT_OK && result.getData() != null) {
+                    handlePickedKey(result.getData().getData());
+                }
+            }
+    );
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -36,78 +53,106 @@ public class SshConfigActivity extends AppCompatActivity {
         mEditUser = findViewById(R.id.edit_user);
         mEditTunnels = findViewById(R.id.edit_tunnels);
         mEditWebhook = findViewById(R.id.edit_webhook);
+        mEditKeyContent = findViewById(R.id.edit_key_content);
+        
         mBtnImport = findViewById(R.id.btn_import_key);
+        mBtnSave = findViewById(R.id.btn_save_config);
         mBtnDelete = findViewById(R.id.btn_delete_source_key);
         mStatusText = findViewById(R.id.status_text);
 
         loadExistingConfig();
 
-        mBtnImport.setOnClickListener(v -> saveAndImport());
+        mBtnImport.setOnClickListener(v -> openFilePicker());
+        mBtnSave.setOnClickListener(v -> saveAllAndConnect());
         mBtnDelete.setOnClickListener(v -> deleteSourceKey());
-    }
-
-    private void loadExistingConfig() {
-        try {
-            SshCluster cluster = mSettingsManager.getSshConfig();
-            if (cluster != null) {
-                mEditHost.setText(cluster.host);
-                mEditPort.setText(String.valueOf(cluster.port > 0 ? cluster.port : 22));
-                mEditUser.setText(cluster.user);
-                
-                if (cluster.tunnels != null && !cluster.tunnels.isEmpty()) {
-                    StringBuilder sb = new StringBuilder();
-                    for (int i = 0; i < cluster.tunnels.size(); i++) {
-                        sb.append(cluster.tunnels.get(i));
-                        if (i < cluster.tunnels.size() - 1) sb.append("; ");
-                    }
-                    mEditTunnels.setText(sb.toString());
-                }
-            }
-            mEditWebhook.setText(mSettingsManager.getLifecycleWebhookUrl());
-        } catch (Exception e) {
-            Log.e(TAG, "Error loading config: " + e.getMessage());
-        }
-    }
-
-    private void saveAndImport() {
-        String host = mEditHost.getText().toString().trim();
-        String portStr = mEditPort.getText().toString().trim();
-        String user = mEditUser.getText().toString().trim();
-        String tunnelsStr = mEditTunnels.getText().toString().trim();
-        String webhookUrl = mEditWebhook.getText().toString().trim();
-
-        if (host.isEmpty()) {
-            Toast.makeText(this, "Host is required", Toast.LENGTH_SHORT).show();
-            return;
-        }
-
-        SshCluster cluster = new SshCluster();
-        cluster.host = host;
-        try {
-            cluster.port = Integer.parseInt(portStr);
-        } catch (NumberFormatException e) {
-            cluster.port = 22;
-        }
-        cluster.user = user;
-        cluster.tunnels = new ArrayList<>();
-        if (!tunnelsStr.isEmpty()) {
-            String[] parts = tunnelsStr.split("[,;\\s]+");
-            for (String p : parts) {
-                if (!p.trim().isEmpty()) cluster.tunnels.add(p.trim());
-            }
-        }
-
-        mSettingsManager.saveSshConfig(cluster);
-        mSettingsManager.saveLifecycleWebhookUrl(webhookUrl);
         
-        Toast.makeText(this, "Configuration Saved", Toast.LENGTH_SHORT).show();
+        checkKeyStatus();
+    }
+
+    private void openFilePicker() {
+        try {
+            Intent intent = new Intent(Intent.ACTION_OPEN_DOCUMENT);
+            intent.addCategory(Intent.CATEGORY_OPENABLE);
+            intent.setType("*/*");
+            mFilePickerLauncher.launch(intent);
+        } catch (ActivityNotFoundException e) {
+            Toast.makeText(this, "No file picker app found on this watch. Please paste key manually.", Toast.LENGTH_LONG).show();
+        }
+    }
+
+    private void handlePickedKey(Uri uri) {
+        try (InputStream is = getContentResolver().openInputStream(uri)) {
+            saveKeyToFile(is);
+            Toast.makeText(this, "Key Imported", Toast.LENGTH_SHORT).show();
+            checkKeyStatus();
+        } catch (Exception e) {
+            Log.e(TAG, "Import fail: " + e.getMessage());
+        }
+    }
+
+    private void saveAllAndConnect() {
+        // 1. Sla netwerk instellingen op
+        SshCluster cluster = new SshCluster();
+        cluster.host = mEditHost.getText().toString().trim();
+        try { cluster.port = Integer.parseInt(mEditPort.getText().toString().trim()); } catch (Exception e) { cluster.port = 22; }
+        cluster.user = mEditUser.getText().toString().trim();
+        mSettingsManager.saveSshConfig(cluster);
+        mSettingsManager.saveLifecycleWebhookUrl(mEditWebhook.getText().toString().trim());
+
+        // 2. Als er tekst in het plak-veld staat, sla die op als sleutel
+        String manualKey = mEditKeyContent.getText().toString().trim();
+        if (!manualKey.isEmpty()) {
+            try {
+                File file = new File(getFilesDir(), KEY_FILENAME);
+                try (FileOutputStream fos = new FileOutputStream(file)) {
+                    fos.write(manualKey.getBytes(StandardCharsets.UTF_8));
+                }
+                Toast.makeText(this, "Manual Key Saved", Toast.LENGTH_SHORT).show();
+            } catch (Exception e) { Log.e(TAG, "Manual save fail: " + e.getMessage()); }
+        }
+
+        Toast.makeText(this, "Config Saved", Toast.LENGTH_SHORT).show();
+        checkKeyStatus();
         finish();
     }
 
+    private void saveKeyToFile(InputStream is) throws Exception {
+        File file = new File(getFilesDir(), KEY_FILENAME);
+        try (FileOutputStream fos = new FileOutputStream(file)) {
+            byte[] buffer = new byte[1024];
+            int read;
+            while ((read = is.read(buffer)) != -1) {
+                fos.write(buffer, 0, read);
+            }
+        }
+    }
+
+    private void checkKeyStatus() {
+        File keyFile = new File(getFilesDir(), KEY_FILENAME);
+        if (keyFile.exists()) {
+            mStatusText.setText("Status: Key Loaded");
+            mStatusText.setTextColor(0xFF00FF00);
+        } else {
+            mStatusText.setText("Status: No Key");
+            mStatusText.setTextColor(0xFFFF0000);
+        }
+    }
+
     private void deleteSourceKey() {
-        File keyFile = new File(SshKeyConfig.KEY_PATH);
+        File keyFile = new File(getFilesDir(), KEY_FILENAME);
         if (keyFile.exists() && keyFile.delete()) {
             Toast.makeText(this, "Key Deleted", Toast.LENGTH_SHORT).show();
+            checkKeyStatus();
         }
+    }
+
+    private void loadExistingConfig() {
+        SshCluster cluster = mSettingsManager.getSshConfig();
+        if (cluster != null) {
+            mEditHost.setText(cluster.host);
+            mEditPort.setText(String.valueOf(cluster.port));
+            mEditUser.setText(cluster.user);
+        }
+        mEditWebhook.setText(mSettingsManager.getLifecycleWebhookUrl());
     }
 }
