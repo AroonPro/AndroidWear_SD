@@ -62,6 +62,13 @@ public class SshConfigActivity extends AppCompatActivity {
 
         loadExistingConfig();
 
+        // Check of de sleutel via ADB/Intent is meegestuurd (handig voor emulator)
+        if (getIntent().hasExtra("ssh_key")) {
+            String injectedKey = getIntent().getStringExtra("ssh_key");
+            if (mEditKeyContent != null) mEditKeyContent.setText(injectedKey);
+            Toast.makeText(this, "Key injected via Intent", Toast.LENGTH_SHORT).show();
+        }
+
         mBtnImport.setOnClickListener(v -> openFilePicker());
         mBtnSave.setOnClickListener(v -> saveAllAndConnect());
         mBtnDelete.setOnClickListener(v -> deleteSourceKey());
@@ -76,7 +83,7 @@ public class SshConfigActivity extends AppCompatActivity {
             intent.setType("*/*");
             mFilePickerLauncher.launch(intent);
         } catch (ActivityNotFoundException e) {
-            Toast.makeText(this, "No file picker app found on this watch. Please paste key manually.", Toast.LENGTH_LONG).show();
+            Toast.makeText(this, "No file picker found. Use ADB or paste manually.", Toast.LENGTH_LONG).show();
         }
     }
 
@@ -91,7 +98,6 @@ public class SshConfigActivity extends AppCompatActivity {
     }
 
     private void saveAllAndConnect() {
-        // 1. Sla netwerk instellingen op
         SshCluster cluster = new SshCluster();
         cluster.host = mEditHost.getText().toString().trim();
         try { cluster.port = Integer.parseInt(mEditPort.getText().toString().trim()); } catch (Exception e) { cluster.port = 22; }
@@ -99,7 +105,6 @@ public class SshConfigActivity extends AppCompatActivity {
         mSettingsManager.saveSshConfig(cluster);
         mSettingsManager.saveLifecycleWebhookUrl(mEditWebhook.getText().toString().trim());
 
-        // 2. Als er tekst in het plak-veld staat, sla die op als sleutel
         String manualKey = mEditKeyContent.getText().toString().trim();
         if (!manualKey.isEmpty()) {
             try {
@@ -107,11 +112,10 @@ public class SshConfigActivity extends AppCompatActivity {
                 try (FileOutputStream fos = new FileOutputStream(file)) {
                     fos.write(manualKey.getBytes(StandardCharsets.UTF_8));
                 }
-                Toast.makeText(this, "Manual Key Saved", Toast.LENGTH_SHORT).show();
             } catch (Exception e) { Log.e(TAG, "Manual save fail: " + e.getMessage()); }
         }
 
-        Toast.makeText(this, "Config Saved", Toast.LENGTH_SHORT).show();
+        Toast.makeText(this, "Settings Saved", Toast.LENGTH_SHORT).show();
         checkKeyStatus();
         finish();
     }
