@@ -46,7 +46,7 @@ dependencies {
     implementation fileTree(dir: 'src/main/libs', include: ['*.aar', '*.jar'])
 
     // SSH & Network
-    implementation 'com.jcraft:jsch:0.1.55'
+    implementation 'com.github.mwiede:jsch:0.2.17'
     implementation 'io.netty:netty-tcnative-boringssl-static:2.0.61.Final'
     implementation 'com.android.volley:volley:1.2.1'
     
