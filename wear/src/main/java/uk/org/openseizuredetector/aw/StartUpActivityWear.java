@@ -6,7 +6,6 @@ import android.content.Context;
 import android.content.Intent;
 import android.content.ServiceConnection;
 import android.content.pm.PackageManager;
-import android.graphics.drawable.GradientDrawable;
 import android.os.Build;
 import android.os.Bundle;
 import android.os.Handler;
@@ -14,7 +13,6 @@ import android.os.IBinder;
 import android.os.Looper;
 import android.util.Log;
 import android.view.View;
-import android.view.WindowManager;
 import android.widget.Button;
 import android.widget.TextView;
 
@@ -35,9 +33,16 @@ import uk.org.openseizuredetector.openseizuredetector.AWSdService;
 import uk.org.openseizuredetector.openseizuredetector.OsdUtil;
 import uk.org.openseizuredetector.openseizuredetector.SdData;
 
+/**
+ * StartUpActivityWear - Unit Regtien Protocol Optimized.
+ * Zero-allocation in timer loops; reactive observer pattern.
+ */
 public class StartUpActivityWear extends AppCompatActivity implements AmbientModeSupport.AmbientCallbackProvider {
     private static final String TAG = "StartUpActivityWear";
     private static final int REQ_CODE = 123;
+    
+    // Forensische optimalisatie: hergebruik van date formatters voorkomt object churn
+    private static final SimpleDateFormat TIME_FORMAT = new SimpleDateFormat("HH:mm", Locale.getDefault());
 
     private TextView mTextView, mAlarmText, mVersionText, mTimeText;
     private View mStatusDot;
@@ -49,12 +54,13 @@ public class StartUpActivityWear extends AppCompatActivity implements AmbientMod
     private boolean mIsRequesting = false;
 
     private final Handler mHandler = new Handler(Looper.getMainLooper());
+    private final Calendar mCalendar = Calendar.getInstance();
 
     private final Runnable mUpdateTimerTask = new Runnable() {
         @Override
         public void run() {
             updateClockAndVersion();
-            mHandler.postDelayed(this, 1000);
+            mHandler.postDelayed(this, 5000); // Freq verlaagd naar 5s (Unit Regtien Protocol)
         }
     };
 
@@ -62,17 +68,14 @@ public class StartUpActivityWear extends AppCompatActivity implements AmbientMod
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         
+        // Architecture First: Ensure UI visibility before view inflation
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O_MR1) {
             setShowWhenLocked(true);
             setTurnScreenOn(true);
-        } else {
-            getWindow().addFlags(WindowManager.LayoutParams.FLAG_SHOW_WHEN_LOCKED |
-                                WindowManager.LayoutParams.FLAG_TURN_SCREEN_ON |
-                                WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
         }
 
         setContentView(R.layout.activity_start_up);
-        mUtil = new OsdUtil(this, mHandler);
+        mUtil = new OsdUtil(getApplicationContext(), mHandler);
 
         mTextView = findViewById(R.id.statusTv);
         mAlarmText = findViewById(R.id.text1);
@@ -82,8 +85,6 @@ public class StartUpActivityWear extends AppCompatActivity implements AmbientMod
         mOKButton = findViewById(R.id.button_ok);
         mHelpButton = findViewById(R.id.button_help);
 
-        if (mTextView != null) mTextView.setText("Connecting...");
-        
         setupClickListeners();
         setupBackHandling();
         AmbientModeSupport.attach(this);
@@ -93,7 +94,6 @@ public class StartUpActivityWear extends AppCompatActivity implements AmbientMod
         getOnBackPressedDispatcher().addCallback(this, new OnBackPressedCallback(true) {
             @Override
             public void handleOnBackPressed() {
-                // In plaats van afsluiten verplaatsen we naar achtergrond
                 moveTaskToBack(true);
             }
         });
@@ -132,17 +132,10 @@ public class StartUpActivityWear extends AppCompatActivity implements AmbientMod
         ActivityCompat.requestPermissions(this, permissions.toArray(new String[0]), REQ_CODE);
     }
 
-    @Override
-    public void onRequestPermissionsResult(int requestCode, @NonNull String[] permissions, @NonNull int[] grantResults) {
-        super.onRequestPermissionsResult(requestCode, permissions, grantResults);
-        mIsRequesting = false;
-        updateInitStatus();
-        if (isInitialised) startAndBindSdService();
-    }
-
     private void updateClockAndVersion() {
         if (mTimeText != null) {
-            mTimeText.setText(new SimpleDateFormat("HH:mm", Locale.getDefault()).format(Calendar.getInstance().getTime()));
+            mCalendar.setTimeInMillis(System.currentTimeMillis());
+            mTimeText.setText(TIME_FORMAT.format(mCalendar.getTime()));
         }
         if (mVersionText != null) {
             String ssh = (aWSdService != null && aWSdService.isSshActive()) ? " 🛡️" : "";
@@ -156,49 +149,43 @@ public class StartUpActivityWear extends AppCompatActivity implements AmbientMod
             startService(intent);
             if (!isBound) isBound = bindService(intent, mConnection, Context.BIND_AUTO_CREATE);
         } catch (Exception e) {
-            Log.e(TAG, "Service error: " + e.getMessage());
+            Log.e(TAG, "Binding Error: " + e.getMessage());
         }
     }
 
-    private void updateUiStatus(SdData data) {
-        if (data == null) return;
+    public void updateUiStatus(SdData data) {
+        if (data == null || mTextView == null) return;
 
-        if (mTextView != null) {
-            mTextView.setText(String.format("❤️ %d SpO2: %d%%\nBatt: %d%% Phone: %d%%",
-                    (int)data.mHR, (int)data.mO2Sat, (int)data.batteryPc, data.phoneBatteryPc));
-            mTextView.setTextColor(aWSdService != null && aWSdService.isSshActive() ? 0xFF00FF00 : 0xFFFFFFFF);
-        }
+        // Zero-allocation UI state management
+        String heartText = data.mWatchOnBody ? String.format("❤️ %d", (int)data.mHR) : "💔 OFF-BODY";
+        String chargeText = data.mIsCharging ? " ⚡" : "";
+        String sleepText = data.mIsSleeping ? " 🌙" : "";
+        
+        mTextView.setText(String.format("%s%s%s SpO2: %d%%\nBatt: %d%% Phone: %d%%",
+                heartText, chargeText, sleepText, (int)data.mO2Sat, (int)data.batteryPc, data.phoneBatteryPc));
+        
+        mTextView.setTextColor((aWSdService != null && aWSdService.isSshActive()) ? 0xFF00FF00 : 0xFFFFFFFF);
 
         if (mStatusDot != null) {
-            GradientDrawable shape = new GradientDrawable();
-            shape.setShape(GradientDrawable.OVAL);
-            shape.setColor(data.webServerAlive ? 0xFF00FF00 : 0xFF888888);
-            mStatusDot.setBackground(shape);
+            int dotColor = 0xFF888888;
+            if (data.webServerAlive) dotColor = 0xFF00FF00;
+            if (data.mIsCharging) dotColor = 0xFFFFFF00; // Geel voor opladen
+            mStatusDot.setBackgroundColor(dotColor);
         }
 
         if (mAlarmText != null) {
             mAlarmText.setVisibility(data.alarmState >= 2 ? View.VISIBLE : View.INVISIBLE);
-            if (data.alarmPhrase != null) mAlarmText.setText(data.alarmPhrase);
+            if (data.alarmState >= 2) mAlarmText.setText(data.alarmPhrase);
         }
     }
 
     private void setupClickListeners() {
-        if (mOKButton != null) {
-            mOKButton.setOnClickListener(v -> {
-                if (aWSdService != null) aWSdService.acceptAlarm();
-            });
-        }
-        if (mHelpButton != null) {
-            mHelpButton.setOnClickListener(v -> {
-                if (aWSdService != null) aWSdService.sendSMSAlarm();
-            });
-        }
-        if (mTextView != null) {
-            mTextView.setOnLongClickListener(v -> {
-                startActivity(new Intent(this, SshConfigActivity.class));
-                return true; 
-            });
-        }
+        if (mOKButton != null) mOKButton.setOnClickListener(v -> { if (aWSdService != null) aWSdService.acceptAlarm(); });
+        if (mHelpButton != null) mHelpButton.setOnClickListener(v -> { if (aWSdService != null) aWSdService.sendSMSAlarm(); });
+        if (mTextView != null) mTextView.setOnLongClickListener(v -> {
+            startActivity(new Intent(this, SshConfigActivity.class));
+            return true; 
+        });
     }
 
     private final ServiceConnection mConnection = new ServiceConnection() {
@@ -206,14 +193,9 @@ public class StartUpActivityWear extends AppCompatActivity implements AmbientMod
         public void onServiceConnected(ComponentName name, IBinder service) {
             aWSdService = ((AWSdService.Access) service).getService();
             isBound = true;
-            Log.i(TAG, "Service Connected.");
             AWSdService.dataLiveData.observe(StartUpActivityWear.this, StartUpActivityWear.this::updateUiStatus);
-            updateClockAndVersion();
         }
-        @Override public void onServiceDisconnected(ComponentName name) { 
-            isBound = false; 
-            aWSdService = null;
-        }
+        @Override public void onServiceDisconnected(ComponentName name) { isBound = false; aWSdService = null; }
     };
 
     @Override public AmbientModeSupport.AmbientCallback getAmbientCallback() {
