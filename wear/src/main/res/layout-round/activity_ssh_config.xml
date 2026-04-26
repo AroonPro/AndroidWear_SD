@@ -57,6 +57,15 @@
             android:inputType="textNoSuggestions" />
 
         <EditText
+            android:id="@+id/edit_log_path"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:hint="Midnight Log Path"
+            android:textColor="@android:color/white"
+            android:textSize="10sp"
+            android:inputType="textNoSuggestions" />
+
+        <EditText
             android:id="@+id/edit_webhook"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
@@ -64,6 +73,14 @@
             android:textColor="@android:color/white"
             android:textSize="10sp"
             android:inputType="textUri" />
+
+        <Button
+            android:id="@+id/btn_wireless_debug"
+            android:layout_width="match_parent"
+            android:layout_height="36dp"
+            android:text="Wireless Debug Port"
+            android:textSize="9sp"
+            android:backgroundTint="@android:color/holo_orange_dark" />
 
         <TextView
             android:layout_width="match_parent"

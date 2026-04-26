@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="utf-8"?>
+<menu xmlns:android="http://schemas.android.com/apk/res/android">
+    <item
+        android:id="@+id/action_standard"
+        android:icon="@android:drawable/ic_menu_manage"
+        android:title="@string/action_profile_standard" />
+    <item
+        android:id="@+id/action_hyper"
+        android:icon="@android:drawable/ic_menu_directions"
+        android:title="@string/action_profile_hyper" />
+    <item
+        android:id="@+id/action_fitness"
+        android:icon="@android:drawable/ic_menu_compass"
+        android:title="@string/action_profile_fitness" />
+    <item
+        android:id="@+id/action_walking"
+        android:icon="@android:drawable/ic_menu_mylocation"
+        android:title="@string/action_profile_walking" />
+    <item
+        android:id="@+id/action_work"
+        android:icon="@android:drawable/ic_menu_edit"
+        android:title="@string/action_profile_work" />
+    <item
+        android:id="@+id/action_sleep"
+        android:icon="@android:drawable/ic_lock_idle_alarm"
+        android:title="@string/action_profile_sleep" />
+    <item
+        android:id="@+id/action_other"
+        android:icon="@android:drawable/ic_menu_help"
+        android:title="@string/action_profile_other" />
+    <item
+        android:id="@+id/action_mute"
+        android:icon="@android:drawable/ic_lock_silent_mode"
+        android:title="Mute Alarm (10 min)" />
+</menu>

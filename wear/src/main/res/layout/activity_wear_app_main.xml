@@ -1,13 +1,23 @@
 <?xml version="1.0" encoding="utf-8"?>
-<ViewStub xmlns:android="http://schemas.android.com/apk/res/android"
+<androidx.wear.widget.BoxInsetLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     xmlns:tools="http://schemas.android.com/tools"
-    android:id="@+id/watch_view_stub"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    app:rectLayout="@layout/rect_activity_wear_app_main"
-    app:roundLayout="@layout/round_activity_wear_app_main"
-    tools:context="uk.org.openseizuredetector.AWSdMainActivity"
+    android:background="@android:color/black"
+    tools:context="uk.org.openseizuredetector.aw.AWSdMainActivity"
     tools:deviceIds="wear">
 
-</ViewStub>
+    <FrameLayout
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        app:layout_boxedEdges="all">
+
+        <ViewStub
+            android:id="@+id/watch_view_stub"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:layout="@layout/round_activity_wear_app_main" />
+
+    </FrameLayout>
+</androidx.wear.widget.BoxInsetLayout>

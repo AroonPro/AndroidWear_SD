@@ -1,90 +1,159 @@
 <?xml version="1.0" encoding="utf-8"?>
-<RelativeLayout xmlns:android="http://schemas.android.com/apk/res/android"
+<androidx.drawerlayout.widget.DrawerLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
     xmlns:tools="http://schemas.android.com/tools"
+    android:id="@+id/root_drawer_layout"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="@android:color/black"
-    android:padding="4dp"
-    tools:context="uk.org.openseizuredetector.aw.StartUpActivityWear">
+    android:background="@android:color/black">
 
-    <!-- Top Info Bar -->
-    <LinearLayout
-        android:id="@+id/top_bar"
+    <androidx.wear.widget.drawer.WearableDrawerLayout
+        android:id="@+id/drawer_layout"
         android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:orientation="horizontal"
-        android:gravity="center">
+        android:layout_height="match_parent">
 
-        <View
-            android:id="@+id/statusDot"
-            android:layout_width="6dp"
-            android:layout_height="6dp"
-            android:layout_marginEnd="4dp"
-            android:background="@android:drawable/presence_invisible" />
+        <RelativeLayout
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:padding="4dp">
 
-        <TextView
-            android:id="@+id/versionTv"
-            android:layout_width="wrap_content"
+            <!-- Top Info Bar - Anchored to Top -->
+            <LinearLayout
+                android:id="@+id/version_header"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_alignParentTop="true"
+                android:layout_marginTop="2dp"
+                android:orientation="horizontal"
+                android:gravity="center"
+                android:clickable="true"
+                android:focusable="true">
+
+                <View
+                    android:id="@+id/statusDot"
+                    android:layout_width="6dp"
+                    android:layout_height="6dp"
+                    android:layout_marginEnd="4dp"
+                    android:background="@android:drawable/presence_invisible" />
+
+                <TextView
+                    android:id="@+id/versionTv"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:textColor="@android:color/darker_gray"
+                    android:textSize="8sp"
+                    tools:text="OSD v:..." />
+
+                <TextView
+                    android:id="@+id/timeTv"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginStart="8dp"
+                    android:textColor="@android:color/white"
+                    android:textSize="10sp"
+                    android:textStyle="bold"
+                    tools:text="00:00" />
+            </LinearLayout>
+
+            <!-- Mandatory Alarm Status Indicator - Moved Up -->
+            <TextView
+                android:id="@+id/text1"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_below="@+id/version_header"
+                android:layout_centerHorizontal="true"
+                android:layout_marginTop="2dp"
+                android:background="@android:color/holo_red_dark"
+                android:padding="2dp"
+                android:text="ALARM"
+                android:textColor="@android:color/white"
+                android:textSize="11sp"
+                android:textStyle="bold"
+                android:visibility="invisible" />
+
+            <TextView
+                android:id="@+id/statusTv"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_centerInParent="true"
+                android:gravity="center"
+                android:textColor="@android:color/white"
+                android:textSize="12sp"
+                tools:text="❤️ 72 SpO2: 98%\nBatt: 85% Phone: 70%" />
+
+            <LinearLayout
+                android:id="@+id/controls"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_alignParentBottom="true"
+                android:orientation="horizontal"
+                android:gravity="center">
+                <Button
+                    android:id="@+id/button_help"
+                    style="@android:style/Widget.DeviceDefault.Button"
+                    android:layout_width="70dp"
+                    android:layout_height="36dp"
+                    android:backgroundTint="#C62828"
+                    android:text="SOS"
+                    android:textColor="@android:color/white"
+                    android:textSize="9sp" />
+                <Button
+                    android:id="@+id/button_ok"
+                    style="@android:style/Widget.DeviceDefault.Button"
+                    android:layout_width="70dp"
+                    android:layout_height="36dp"
+                    android:layout_marginStart="8dp"
+                    android:backgroundTint="#2E7D32"
+                    android:text="OK"
+                    android:textColor="@android:color/white"
+                    android:textSize="9sp" />
+            </LinearLayout>
+
+        </RelativeLayout>
+
+        <androidx.wear.widget.drawer.WearableActionDrawerView
+            android:id="@+id/bottom_action_drawer"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            app:drawerTitle="OSD Profile"
+            app:actionMenu="@menu/drawer_menu_profile" />
+
+    </androidx.wear.widget.drawer.WearableDrawerLayout>
+
+    <!-- Right Side Drawer for SSH Config -->
+    <ScrollView
+        android:id="@+id/right_ssh_drawer"
+        android:layout_width="140dp"
+        android:layout_height="match_parent"
+        android:layout_gravity="end"
+        android:background="#1A1A1A"
+        android:padding="8dp">
+        <LinearLayout
+            android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:textColor="@android:color/darker_gray"
-            android:textSize="8sp"
-            android:text="OSD v:..." />
+            android:orientation="vertical">
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="SSH Quick Config"
+                android:textColor="@android:color/white"
+                android:textSize="10sp"
+                android:textStyle="bold" />
+            <Button
+                android:id="@+id/btn_drawer_ssh_config"
+                android:layout_width="match_parent"
+                android:layout_height="32dp"
+                android:text="Full Config"
+                android:textSize="8sp" />
+            <Button
+                android:id="@+id/btn_drawer_ssh_restart"
+                android:layout_width="match_parent"
+                android:layout_height="32dp"
+                android:layout_marginTop="4dp"
+                android:text="Reset Link"
+                android:backgroundTint="@android:color/holo_orange_dark"
+                android:textSize="8sp" />
+        </LinearLayout>
+    </ScrollView>
 
-        <TextView
-            android:id="@+id/timeTv"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:layout_marginStart="8dp"
-            android:textColor="@android:color/white"
-            android:textSize="10sp"
-            android:textStyle="bold"
-            android:text="00:00" />
-    </LinearLayout>
-
-    <TextView
-        android:id="@+id/statusTv"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:layout_centerInParent="true"
-        android:text="Connecting..."
-        android:textAlignment="center"
-        android:textColor="@android:color/white"
-        android:textSize="12sp" />
-
-    <TextView
-        android:id="@+id/text1"
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:layout_above="@+id/button_ok"
-        android:layout_centerHorizontal="true"
-        android:background="@android:color/holo_red_dark"
-        android:text="ALARM"
-        android:visibility="invisible"
-        android:textSize="13sp"
-        android:textStyle="bold"
-        android:textColor="@android:color/white"
-        android:padding="2dp" />
-
-    <LinearLayout
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:layout_alignParentBottom="true"
-        android:orientation="horizontal"
-        android:gravity="center">
-
-        <Button
-            android:id="@+id/button_ok"
-            android:layout_width="wrap_content"
-            android:layout_height="40dp"
-            android:text="OK"
-            android:textSize="10sp" />
-
-        <Button
-            android:id="@+id/button_help"
-            android:layout_width="wrap_content"
-            android:layout_height="40dp"
-            android:text="SOS"
-            android:textSize="10sp" />
-    </LinearLayout>
-
-</RelativeLayout>
+</androidx.drawerlayout.widget.DrawerLayout>

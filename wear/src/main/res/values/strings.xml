@@ -1,31 +1,28 @@
 <resources>
-    <!-- Strings for en_GB - OpenSeizureDetector -->
-    <string name="app_name">Android_Wear_SD</string>
-    <string name="hello_round">Open Seizure Detection Version 3.1.0</string>
-    <string name="hello_square">Hello Square World!</string>
-    <string name="turn_off">Turn Off</string>
-    <string name="turn_on">Turn On</string>
-    <string name="ssensor_description">This permission is required to access Samsung privileged health sensors.</string>
-    <string name="help">!!HELP!!</string>
-    <string name="report_ok">I am OK</string>
-    <string name="fire_alarm">    ALARM     </string>
-    <string name="ParsePreferenceWarning">Problem Parsing Preferences - Something won\'t work - Please go back to Settings and correct it!</string>
-    <string name="ErrorWritingLogFileWarning">ERROR Writing to Log File</string>
-    <string name="sensor_attribution_label">OpenSeizureDetector Sensor Monitoring</string>
-
-    <!-- Profile selection -->
-    <string name="profile_hyper">My Profile (HyperArousal/HB)</string>
-    <string name="profile_standard">Standard (Graham-TC)</string>
-
-    <!-- LSA Audit Strings - en_GB -->
-    <string name="lsa_audit_on_create">LSA Audit: onCreate started.</string>
-    <string name="lsa_audit_layout_not_found">LSA Audit: Layout \'activity_startup\' not found! Using emergency fallback.</string>
-    <string name="lsa_audit_requesting_permissions">LSA Audit: Requesting missing permissions: %1$s</string>
-    <string name="lsa_audit_permissions_denied">LSA Audit: Critical permissions denied. Activity terminated.</string>
-    <string name="lsa_audit_bind_request">LSA Audit: Bind request issued. Success: %1$b</string>
-    <string name="lsa_audit_security_exception">LSA Audit: SecurityException during bind - check Manifest for Health Type!</string>
-    <string name="lsa_audit_service_connected">LSA Audit: Service Connected. Initialising UI.</string>
-    <string name="lsa_audit_ui_update_success">LSA Audit: UI Update successful.</string>
-    <string name="waiting_for_data">Waiting for data...</string>
-    <string name="placeholder">\n\n\n</string>
+    <string name="app_name">OSD Wear</string>
+    <string name="hello_round">OSD Monitor</string>
+    <string name="hello_square">OSD Monitor</string>
+    <string name="profile_hyper">Hyper-Sensitive</string>
+    <string name="profile_standard">Standard</string>
+    <string name="profile_fitness">Fitness / Rowing</string>
+    <string name="profile_walking">Walking / Tracking</string>
+    <string name="profile_work">Work / Active</string>
+    <string name="profile_sleep">Sleeping</string>
+    <string name="profile_other">Other Activity</string>
+    <string name="sensor_attribution_label">OSD Sensor Monitoring</string>
+    <string name="drawer_title_ssh">SSH Settings</string>
+    <string name="drawer_title_profile">OSD Profile</string>
+    <string name="action_profile_standard">Standard Profile</string>
+    <string name="action_profile_hyper">Hyper Profile</string>
+    <string name="action_profile_fitness">Fitness / Rowing</string>
+    <string name="action_profile_walking">Walking / Tracking</string>
+    <string name="action_profile_work">Work / Active</string>
+    <string name="action_profile_sleep">Sleeping Mode</string>
+    <string name="action_profile_other">Other Activity</string>
+    <string name="action_ssh_config">SSH Configuration</string>
+    <string name="action_ssh_restart">Force SSH Restart</string>
+    <string name="fire_alarm">ALARM</string>
+    <string name="turn_on">ON</string>
+    <string name="turn_off">OFF</string>
+    <string name="hello_world">Hello World!</string>
 </resources>
