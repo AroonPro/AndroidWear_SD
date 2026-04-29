@@ -44,7 +44,6 @@ android {
                 exclude '**/AndroidSdService.java'
             }
             assets.srcDirs = [
-                    'src/main/assets',
                     '../../OpenSeizureDetector/app/src/main/assets'
             ]
         }

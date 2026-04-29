@@ -1,22 +1,17 @@
 package uk.org.openseizuredetector.aw;
 
 import android.app.Activity;
-import android.app.AlertDialog;
 import android.content.ActivityNotFoundException;
 import android.content.Context;
 import android.content.Intent;
-import android.graphics.PixelFormat;
 import android.net.Uri;
+import android.net.nsd.NsdManager;
+import android.net.nsd.NsdServiceInfo;
 import android.os.Build;
 import android.os.Bundle;
 import android.provider.Settings;
-import android.text.InputType;
 import android.util.Log;
-import android.view.Gravity;
-import android.view.LayoutInflater;
 import android.view.View;
-import android.view.WindowManager;
-import android.widget.Button;
 import android.widget.EditText;
 import android.widget.TextView;
 import android.widget.Toast;
@@ -35,20 +30,23 @@ import uk.org.openseizuredetector.openseizuredetector.EncryptedSettingsManager;
 import uk.org.openseizuredetector.openseizuredetector.SshCluster;
 
 /**
- * SshConfigActivity - Unit Regtien Optimized.
- * Managed SSH configuration with masked key display and secured storage.
+ * SshConfigActivity - Wear OS Optimized.
+ * Uses mDNS to auto-detect Wireless Debugging port without overlays.
  */
 public class SshConfigActivity extends AppCompatActivity {
     private static final String TAG = "SshConfig";
     private static final String KEY_FILENAME = "id_rsa_osd";
     private static final String KEY_PLACEHOLDER = "********";
     private static final String EXTRA_SSH_KEY = "ssh_key";
+    private static final String SERVICE_TYPE = "_adb-tls-connect._tcp.";
 
     private EditText mEditHost, mEditPort, mEditUser, mEditTunnels, mEditWebhook, mEditKeyContent, mEditLogPath;
     private TextView mStatusText;
     private EncryptedSettingsManager mSettingsManager;
-    private WindowManager mWindowManager;
-    private View mOverlayView;
+
+    private NsdManager mNsdManager;
+    private NsdManager.DiscoveryListener mDiscoveryListener;
+    private boolean mIsDiscovering = false;
 
     private final ActivityResultLauncher<Intent> mFilePickerLauncher = registerForActivityResult(
             new ActivityResultContracts.StartActivityForResult(),
@@ -65,7 +63,7 @@ public class SshConfigActivity extends AppCompatActivity {
         setContentView(R.layout.activity_ssh_config);
 
         mSettingsManager = new EncryptedSettingsManager(this);
-        mWindowManager = (WindowManager) getSystemService(WINDOW_SERVICE);
+        mNsdManager = (NsdManager) getSystemService(Context.NSD_SERVICE);
 
         mEditHost = findViewById(R.id.edit_host);
         mEditPort = findViewById(R.id.edit_port);
@@ -78,101 +76,96 @@ public class SshConfigActivity extends AppCompatActivity {
 
         loadExistingConfig();
 
-        if (getIntent().hasExtra(EXTRA_SSH_KEY)) {
-            String key = getIntent().getStringExtra(EXTRA_SSH_KEY);
-            if (mEditKeyContent != null) {
-                mEditKeyContent.setText(key);
-                saveKeyContent(key);
-            }
-        }
-
         findViewById(R.id.btn_import_key).setOnClickListener(v -> openFilePicker());
         findViewById(R.id.btn_save_config).setOnClickListener(v -> saveAllAndExit());
         findViewById(R.id.btn_delete_source_key).setOnClickListener(v -> deleteKey());
-        findViewById(R.id.btn_wireless_debug).setOnClickListener(v -> checkOverlayPermissionAndOpenDebug());
+        findViewById(R.id.btn_wireless_debug).setOnClickListener(v -> openWirelessDebugSettings());
         
         refreshKeyStatus();
+        initializeDiscoveryListener();
     }
 
-    private void checkOverlayPermissionAndOpenDebug() {
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
-            if (!Settings.canDrawOverlays(this)) {
-                Intent intent = new Intent(Settings.ACTION_MANAGE_OVERLAY_PERMISSION,
-                        Uri.parse("package:" + getPackageName()));
-                startActivity(intent);
-                Toast.makeText(this, "Please enable Overlay permission then try again", Toast.LENGTH_LONG).show();
-            } else {
-                openWirelessDebugWithOverlay();
+    private void initializeDiscoveryListener() {
+        mDiscoveryListener = new NsdManager.DiscoveryListener() {
+            @Override
+            public void onStartDiscoveryFailed(String serviceType, int errorCode) { stopDiscovery(); }
+            @Override
+            public void onStopDiscoveryFailed(String serviceType, int errorCode) { stopDiscovery(); }
+            @Override
+            public void onDiscoveryStarted(String serviceType) { mIsDiscovering = true; }
+            @Override
+            public void onDiscoveryStopped(String serviceType) { mIsDiscovering = false; }
+
+            @Override
+            public void onServiceFound(NsdServiceInfo serviceInfo) {
+                if (serviceInfo.getServiceType().contains("adb-tls-connect")) {
+                    mNsdManager.resolveService(serviceInfo, new NsdManager.ResolveListener() {
+                        @Override
+                        public void onResolveFailed(NsdServiceInfo serviceInfo, int errorCode) {}
+                        @Override
+                        public void onServiceResolved(NsdServiceInfo resolvedServiceInfo) {
+                            final int port = resolvedServiceInfo.getPort();
+                            runOnUiThread(() -> {
+                                mSettingsManager.setAdbPort(port);
+                                if (mEditPort != null) mEditPort.setText(String.valueOf(port));
+                                Toast.makeText(SshConfigActivity.this, "ADB Port Gevonden: " + port, Toast.LENGTH_LONG).show();
+                                stopDiscovery();
+                            });
+                        }
+                    });
+                }
             }
-        } else {
-            openWirelessDebugWithOverlay();
+            @Override
+            public void onServiceLost(NsdServiceInfo serviceInfo) {}
+        };
+    }
+
+    private void startDiscovery() {
+        if (mIsDiscovering) return;
+        try {
+            mNsdManager.discoverServices(SERVICE_TYPE, NsdManager.PROTOCOL_DNS_SD, mDiscoveryListener);
+        } catch (Exception e) { Log.e(TAG, "mDNS error: " + e.getMessage()); }
+    }
+
+    private void stopDiscovery() {
+        if (mIsDiscovering && mDiscoveryListener != null) {
+            try {
+                mNsdManager.stopServiceDiscovery(mDiscoveryListener);
+            } catch (Exception e) { }
         }
     }
 
-    private void openWirelessDebugWithOverlay() {
+    @Override
+    protected void onResume() {
+        super.onResume();
+        // Altijd even kort scannen bij terugkomst uit instellingen
+        startDiscovery();
+    }
+
+    @Override
+    protected void onPause() {
+        super.onPause();
+        // We stoppen niet direct in onPause als we net de instellingen hebben geopend, 
+        // maar voor de zekerheid laten we hem even lopen of we stoppen hem hier als je echt weggaat.
+        stopDiscovery();
+    }
+
+    private void openWirelessDebugSettings() {
+        startDiscovery(); // Start met zoeken voordat we de app verlaten
         try {
-            // 1. Open Wireless Debugging Settings
+            // Direct naar Ontwikkelaarsopties of Wifi instellingen
             Intent intent = new Intent(Settings.ACTION_WIFI_IP_SETTINGS);
             intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
             startActivity(intent);
-            
-            // 2. Create Floating Overlay for Port Input
-            showFloatingPortInput();
+            Toast.makeText(this, "Zet 'Wireless Debugging' AAN in de instellingen", Toast.LENGTH_LONG).show();
         } catch (Exception e) {
-            Toast.makeText(this, "Could not open settings", Toast.LENGTH_SHORT).show();
-        }
-    }
-
-    private void showFloatingPortInput() {
-        if (mOverlayView != null) return;
-
-        int layoutType;
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
-            layoutType = WindowManager.LayoutParams.TYPE_APPLICATION_OVERLAY;
-        } else {
-            layoutType = WindowManager.LayoutParams.TYPE_PHONE;
-        }
-
-        final WindowManager.LayoutParams params = new WindowManager.LayoutParams(
-                WindowManager.LayoutParams.MATCH_PARENT,
-                WindowManager.LayoutParams.WRAP_CONTENT,
-                layoutType,
-                WindowManager.LayoutParams.FLAG_NOT_TOUCH_MODAL | WindowManager.LayoutParams.FLAG_WATCH_OUTSIDE_TOUCH,
-                PixelFormat.TRANSLUCENT);
-
-        params.gravity = Gravity.TOP;
-        params.y = 100;
-
-        LayoutInflater inflater = (LayoutInflater) getSystemService(LAYOUT_INFLATER_SERVICE);
-        mOverlayView = inflater.inflate(android.R.layout.simple_list_item_1, null); // Dummy base
-        
-        // Customizing the overlay view for port input
-        AlertDialog.Builder builder = new AlertDialog.Builder(this);
-        builder.setTitle("OSD: Set ADB Port");
-        final EditText input = new EditText(this);
-        input.setInputType(InputType.TYPE_CLASS_NUMBER);
-        input.setHint("Current: " + mSettingsManager.getAdbPort());
-        builder.setView(input);
-
-        builder.setPositiveButton("Set", (dialog, which) -> {
-            String portStr = input.getText().toString().trim();
-            if (!portStr.isEmpty()) {
-                mSettingsManager.setAdbPort(Integer.parseInt(portStr));
-                Toast.makeText(this, "Port Saved: " + portStr, Toast.LENGTH_SHORT).show();
+            try {
+                startActivity(new Intent(Settings.ACTION_SETTINGS));
+            } catch (Exception e2) {
+                Toast.makeText(this, "Kan instellingen niet openen", Toast.LENGTH_SHORT).show();
             }
-        });
-        builder.setNegativeButton("Close", (dialog, which) -> dialog.dismiss());
-        
-        AlertDialog dialog = builder.create();
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
-            dialog.getWindow().setType(WindowManager.LayoutParams.TYPE_APPLICATION_OVERLAY);
-        } else {
-            dialog.getWindow().setType(WindowManager.LayoutParams.TYPE_SYSTEM_ALERT);
         }
-        dialog.show();
     }
-
-    private final android.os.Handler mHandler = new android.os.Handler(android.os.Looper.getMainLooper());
 
     private void openFilePicker() {
         try {
@@ -180,9 +173,7 @@ public class SshConfigActivity extends AppCompatActivity {
             intent.addCategory(Intent.CATEGORY_OPENABLE);
             intent.setType("*/*");
             mFilePickerLauncher.launch(intent);
-        } catch (ActivityNotFoundException e) {
-            Toast.makeText(this, "No file picker available.", Toast.LENGTH_LONG).show();
-        }
+        } catch (Exception e) { Toast.makeText(this, "Geen file picker", Toast.LENGTH_SHORT).show(); }
     }
 
     private void handlePickedKey(Uri uri) {
@@ -211,24 +202,19 @@ public class SshConfigActivity extends AppCompatActivity {
             for (String p : parts) if (!p.isEmpty()) cluster.tunnels.add(p);
         }
 
-        // Key Persistence: Only save if NOT the placeholder
         String key = mEditKeyContent.getText().toString().trim();
         if (!key.isEmpty() && !key.equals(KEY_PLACEHOLDER)) {
-            saveKeyContent(key);
+            try (FileOutputStream fos = new FileOutputStream(new File(getFilesDir(), KEY_FILENAME))) {
+                fos.write(key.getBytes(StandardCharsets.UTF_8));
+            } catch (Exception e) { }
         }
 
         mSettingsManager.saveSshConfig(cluster);
         mSettingsManager.saveLifecycleWebhookUrl(mEditWebhook.getText().toString().trim());
         mSettingsManager.saveMidnightLogPath(mEditLogPath.getText().toString().trim());
 
-        Toast.makeText(this, "Secured Config Saved", Toast.LENGTH_SHORT).show();
+        Toast.makeText(this, "Configuratie opgeslagen", Toast.LENGTH_SHORT).show();
         finish();
-    }
-
-    private void saveKeyContent(String content) {
-        try (FileOutputStream fos = new FileOutputStream(new File(getFilesDir(), KEY_FILENAME))) {
-            fos.write(content.getBytes(StandardCharsets.UTF_8));
-        } catch (Exception e) { Log.e(TAG, "Key save fail: " + e.getMessage()); }
     }
 
     private void refreshKeyStatus() {
@@ -257,8 +243,6 @@ public class SshConfigActivity extends AppCompatActivity {
         }
         mEditWebhook.setText(mSettingsManager.getLifecycleWebhookUrl());
         mEditLogPath.setText(mSettingsManager.getMidnightLogPath());
-        
-        // Show placeholder if key exists in secured storage
         if (new File(getFilesDir(), KEY_FILENAME).exists()) {
             mEditKeyContent.setText(KEY_PLACEHOLDER);
         }

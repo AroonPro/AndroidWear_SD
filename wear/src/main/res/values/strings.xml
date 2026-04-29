@@ -4,18 +4,18 @@
     <string name="hello_square">OSD Monitor</string>
     <string name="profile_hyper">Hyper-Sensitive</string>
     <string name="profile_standard">Standard</string>
-    <string name="profile_fitness">Fitness / Rowing</string>
-    <string name="profile_walking">Walking / Tracking</string>
+    <string name="profile_fitness">Fitness Mode Active</string>
+    <string name="profile_walking">Walking Mode Active</string>
     <string name="profile_work">Work / Active</string>
-    <string name="profile_sleep">Sleeping</string>
+    <string name="profile_sleep">Sleeping Mode</string>
     <string name="profile_other">Other Activity</string>
     <string name="sensor_attribution_label">OSD Sensor Monitoring</string>
     <string name="drawer_title_ssh">SSH Settings</string>
     <string name="drawer_title_profile">OSD Profile</string>
     <string name="action_profile_standard">Standard Profile</string>
     <string name="action_profile_hyper">Hyper Profile</string>
-    <string name="action_profile_fitness">Fitness / Rowing</string>
-    <string name="action_profile_walking">Walking / Tracking</string>
+    <string name="action_profile_fitness">Fitness Mode Active</string>
+    <string name="action_profile_walking">Walking Mode Active</string>
     <string name="action_profile_work">Work / Active</string>
     <string name="action_profile_sleep">Sleeping Mode</string>
     <string name="action_profile_other">Other Activity</string>
@@ -25,4 +25,28 @@
     <string name="turn_on">ON</string>
     <string name="turn_off">OFF</string>
     <string name="hello_world">Hello World!</string>
+
+    <!-- System & Notification Strings -->
+    <string name="notification_title">OSD Active</string>
+    <string name="notification_channel_name">OSD Status</string>
+    <string name="midnight_log_tag"> - OSD Midnight Log - Status: </string>
+    <string name="connected">Connected</string>
+    <string name="disconnected">Disconnected</string>
+    <string name="sms_alert_prefix">OSD Alert! Location: http://maps.google.com/?q=</string>
+
+    <!-- UI Status Strings (Preserved spaces with quotes) -->
+    <string name="status_heart_ok">"❤️ "</string>
+    <string name="status_heart_off">"💔 OFF-BODY"</string>
+    <string name="status_charge">" ⚡"</string>
+    <string name="status_spo2">" SpO2: "</string>
+    <string name="status_batt_prefix">"\nBatt: "</string>
+    <string name="status_phone_prefix">" Phone: "</string>
+    <string name="status_pct">%</string>
+    <string name="status_profile_fit">" [FIT]"</string>
+    <string name="status_profile_walk">" [WALK]"</string>
+    <string name="status_version_prefix">OSD v:</string>
+    <string name="status_ssh_icon">" 🛡️"</string>
+    <string name="status_warning">WARNING</string>
+    <string name="ssh_reset_msg">SSH: Resetting Link...</string>
+    <string name="double_click_exit">Double click exit</string>
 </resources>
