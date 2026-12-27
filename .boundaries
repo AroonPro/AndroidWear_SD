@@ -1,0 +1,31 @@
+# auto-classified boundaries (step 2)
+# review entries manually
+benchmark/src/main/java/uk/org/openseizuredetect/benchmark/ExampleStartupBenchmark.java = review
+lib/src/main/java/nl/aroonpro/lib/MyClass.java = review
+lib/src/main/java/uk/org/openseizuredetector/openseizuredetector/AndroidSensor.java = review
+lib/src/main/java/uk/org/openseizuredetector/openseizuredetector/OffBodyDetectSensor.java = review
+mobile/src/androidTest/java/uk/org/openseizuredetector/android_wear_sd/ExampleInstrumentedTest.java = review
+mobile/src/main/java/uk/org/openseizuredetector/android_wear_sd/PhoneAppMainActivity.java = review
+mobile/src/test/java/uk/org/openseizuredetector/android_wear_sd/ExampleUnitTest.java = review
+wear/src/androidTest/java/uk/org/openseizuredetector/aw/AndroidSensorTest.java = review
+wear/src/androidTest/java/uk/org/openseizuredetector/aw/JUnitExecutionListener.java = review
+wear/src/androidTest/java/uk/org/openseizuredetector/aw/MeasurableSensorTest.java = review
+wear/src/androidTest/java/uk/org/openseizuredetector/aw/OsdInstrumentalTest.java = review
+wear/src/androidTest/java/uk/org/openseizuredetector/aw/OsdUtilTest.java = review
+wear/src/androidTest/java/uk/org/openseizuredetector/aw/SamsungWearSpO2SensorTest.java = review
+wear/src/androidTest/java/uk/org/openseizuredetector/aw/ServiceTest.java = backend
+wear/src/androidTest/java/uk/org/openseizuredetector/aw/TestSensorModule.java = review
+wear/src/main/java/uk/org/openseizuredetector/aw/AWSdMainActivity.java = review
+wear/src/main/java/uk/org/openseizuredetector/aw/AlarmHistoryActivity.java = review
+wear/src/main/java/uk/org/openseizuredetector/aw/BootReceiver.java = review
+wear/src/main/java/uk/org/openseizuredetector/aw/HealthConnectManager.java = review
+wear/src/main/java/uk/org/openseizuredetector/aw/HealthConnectRationaleActivity.java = review
+wear/src/main/java/uk/org/openseizuredetector/aw/RouterActivity.java = review
+wear/src/main/java/uk/org/openseizuredetector/aw/SamsungHealthManager.java = review
+wear/src/main/java/uk/org/openseizuredetector/aw/SdStartWorker.java = review
+wear/src/main/java/uk/org/openseizuredetector/aw/SshConfigActivity.java = review
+wear/src/main/java/uk/org/openseizuredetector/aw/StartUpActivityWear.java = review
+wear/src/main/java/uk/org/openseizuredetector/aw/WearOffBodyManager.java = review
+wear/src/main/java/uk/org/openseizuredetector/aw/WearSdService.java = backend
+wear/src/test/java/uk/org/openseizuredetector/aw/StartUpActivityWearTest.java = review
+wear/testClasses.java = review
