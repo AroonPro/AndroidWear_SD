@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<health-data-spec>
+    <permission-group type="read">
+        <permission data-type="com.samsung.health.heart_rate"/>
+        <permission data-type="com.samsung.health.oxygen_saturation"/>
+    </permission-group>
+</health-data-spec>

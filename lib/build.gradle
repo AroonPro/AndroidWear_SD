@@ -1,8 +1,90 @@
 plugins {
-    id 'java-library'
+    id 'com.android.library'
 }
 
-java {
-    sourceCompatibility = JavaVersion.VERSION_17
-    targetCompatibility = JavaVersion.VERSION_17
+repositories {
+    mavenCentral()
+    google()
+    maven { url 'https://jitpack.io' }
+    maven { url "https://oss.sonatype.org/content/groups/public/" }
+}
+
+android {
+    namespace 'uk.org.openseizuredetector.openseizuredetector'
+    compileSdk 35
+
+    defaultConfig {
+        minSdk 26
+        targetSdk 34
+    }
+
+    sourceSets {
+        main {
+            java {
+                srcDirs = ['src/main/java', '../../OpenSeizureDetector/app/src/main/java']
+                
+                // Blacklist voor niet-Wear componenten uit de gedeelde map
+                exclude '**/SdDataSourceBLE*.java'
+                exclude '**/SdDataSourceGarmin.java'
+                exclude '**/SdDataSourcePebble.java'
+                exclude '**/SdDataSourceNetwork.java'
+                exclude '**/AndroidSdService.java'
+                exclude '**/AWSdService.java'
+                exclude '**/Sensors.java'
+            }
+
+            res.srcDirs = ['src/main/res', '../../OpenSeizureDetector/app/src/main/res']
+            assets.srcDirs = ['../../OpenSeizureDetector/app/src/main/assets']
+        }
+    }
+
+    compileOptions {
+        targetCompatibility JavaVersion.VERSION_17
+        sourceCompatibility JavaVersion.VERSION_17
+    }
+
+    buildFeatures {
+        viewBinding true
+    }
+}
+
+dependencies {
+    implementation 'androidx.core:core-ktx:1.12.0'
+    implementation 'androidx.appcompat:appcompat:1.6.1'
+    implementation 'androidx.preference:preference:1.2.1'
+    implementation 'androidx.lifecycle:lifecycle-service:2.6.2'
+    implementation 'androidx.health:health-services-client:1.1.0-rc01'
+    implementation 'androidx.constraintlayout:constraintlayout:2.1.4'
+    implementation 'androidx.navigation:navigation-fragment:2.7.6'
+    implementation 'androidx.navigation:navigation-ui:2.7.6'
+    implementation 'androidx.work:work-runtime:2.8.1'
+    
+    // UI & Materials
+    implementation 'com.google.android.material:material:1.11.0'
+    
+    // Data & Comms
+    implementation 'com.android.volley:volley:1.2.1'
+    implementation 'com.github.mwiede:jsch:0.2.17'
+    implementation 'com.google.firebase:firebase-auth:22.3.1'
+    implementation 'com.google.firebase:firebase-firestore:24.10.3'
+    
+    // ML & Math
+    implementation 'com.github.wendykierp:JTransforms:3.1'
+    implementation 'org.nanohttpd:nanohttpd:2.3.1'
+    implementation 'com.google.android.gms:play-services-tflite-java:16.4.0'
+    implementation 'com.google.android.gms:play-services-tflite-support:16.4.0'
+    implementation 'org.pytorch:executorch-android:1.0.1'
+    
+    // Wear & Charts
+    implementation 'com.google.android.gms:play-services-wearable:18.1.0'
+    implementation 'com.google.android.gms:play-services-location:21.0.1'
+    implementation 'com.github.PhilJay:MPAndroidChart:v3.1.0'
+    implementation 'com.jjoe64:graphview:4.2.2'
+    implementation 'com.getpebble:pebblekit:4.0.1'
+    implementation 'com.github.weliem:blessed-android:2.5.0'
+    implementation 'com.github.RideBeeline:android-bluetooth-current-time-service:0.1.2'
+}
+
+configurations.all {
+    exclude group: 'com.android.support', module: 'support-v4'
 }

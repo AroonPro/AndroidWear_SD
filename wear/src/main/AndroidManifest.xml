@@ -1,65 +1,44 @@
 <?xml version="1.0" encoding="utf-8"?>
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
-    package="uk.org.openseizuredetector.aw">
+    xmlns:tools="http://schemas.android.com/tools">
 
-    <!-- Privacy Attribution - Declare BEFORE application -->
     <attribution android:tag="osd_sensors" android:label="@string/sensor_attribution_label" />
-
     <uses-feature android:name="android.hardware.type.watch" />
 
-    <!-- Sensors & Activity -->
+    <uses-permission android:name="android.permission.INTERNET" />
+    <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
+    <uses-permission android:name="android.permission.ACCESS_WIFI_STATE" />
+    <uses-permission android:name="android.permission.CHANGE_WIFI_STATE" />
+
+    <!-- Bluetooth permissions required for FGS type 'connectedDevice' on Android 14+ -->
+    <uses-permission android:name="android.permission.BLUETOOTH_SCAN" />
+    <uses-permission android:name="android.permission.BLUETOOTH_CONNECT" />
+    <uses-permission android:name="android.permission.BLUETOOTH_ADVERTISE" />
+
     <uses-permission android:name="android.permission.BODY_SENSORS" />
     <uses-permission android:name="android.permission.BODY_SENSORS_BACKGROUND" />
     <uses-permission android:name="android.permission.ACTIVITY_RECOGNITION" />
-    <uses-permission android:name="android.permission.HIGH_SAMPLING_RATE_SENSORS" />
     <uses-permission android:name="android.permission.WAKE_LOCK" />
     <uses-permission android:name="android.permission.VIBRATE" />
-
-    <!-- Security Hardening: Background Activity Launch & System Overlays -->
-    <uses-permission android:name="android.permission.SYSTEM_ALERT_WINDOW" />
-    <uses-permission android:name="android.permission.START_ACTIVITIES_FROM_BACKGROUND" />
-
-    <!-- Storage Access for "Hidden in plain sight" keys -->
-    <uses-permission android:name="android.permission.READ_EXTERNAL_STORAGE" />
-    <uses-permission android:name="android.permission.READ_MEDIA_IMAGES" />
-
-    <!-- Notifications -->
+    <uses-permission android:name="android.permission.SEND_SMS" />
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
 
-    <!-- Foreground Services -->
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE_HEALTH" />
-    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_LOCATION" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_REMOTE_MESSAGING" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_DATA_SYNC" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_CONNECTED_DEVICE" />
 
-    <!-- Health Connect / Samsung -->
     <uses-permission android:name="android.permission.health.READ_OXYGEN_SATURATION" />
     <uses-permission android:name="android.permission.health.READ_HEART_RATE" />
 
-    <!-- Network -->
-    <uses-permission android:name="android.permission.INTERNET" />
-    <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
-    <uses-permission android:name="android.permission.CHANGE_WIFI_STATE" />
-
-    <!-- Location -->
-    <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION" />
-    <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION" />
-    <uses-permission android:name="android.permission.ACCESS_BACKGROUND_LOCATION" />
-
-    <!-- Boot -->
-    <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
-    <uses-permission android:name="android.permission.REQUEST_IGNORE_BATTERY_OPTIMIZATIONS" />
-
     <application
-        android:allowBackup="true"
+        android:allowBackup="false"
         android:icon="@drawable/icon_24x24"
-        android:label="OSD Wear"
-        android:networkSecurityConfig="@xml/network_security_config"
-        android:requestLegacyExternalStorage="true"
+        android:label="@string/app_name"
         android:theme="@style/Theme.OpenSeizureDetector">
 
-        <meta-data
-            android:name="com.google.android.wearable.standalone"
-            android:value="true" />
+        <meta-data android:name="com.google.android.wearable.standalone" android:value="true" />
 
         <activity
             android:name=".RouterActivity"
@@ -73,26 +52,30 @@
 
         <activity
             android:name=".StartUpActivityWear"
-            android:exported="true"
+            android:exported="false"
             android:launchMode="singleTask"
             android:showWhenLocked="true"
-            android:turnScreenOn="true"
-            android:theme="@style/Theme.OpenSeizureDetector" />
+            android:turnScreenOn="true" />
 
         <service
-            android:name="uk.org.openseizuredetector.openseizuredetector.AWSdService"
+            android:name="uk.org.openseizuredetector.aw.WearSdService"
             android:enabled="true"
             android:exported="false"
-            android:foregroundServiceType="health|location" />
+            android:foregroundServiceType="health|remoteMessaging|dataSync|connectedDevice" />
 
         <activity
             android:name="uk.org.openseizuredetector.aw.AWSdMainActivity"
-            android:exported="true" />
+            android:exported="false" />
 
         <activity
-            android:name=".SshConfigActivity"
+            android:name="uk.org.openseizuredetector.aw.SshConfigActivity"
             android:exported="false"
-            android:theme="@style/Theme.OpenSeizureDetector" />
+            android:label="SSH Config" />
+
+        <activity
+            android:name="uk.org.openseizuredetector.aw.AuthActivity"
+            android:exported="false"
+            android:label="GitHub Auth" />
 
         <receiver
             android:name=".BootReceiver"
@@ -100,7 +83,6 @@
             android:exported="true">
             <intent-filter>
                 <action android:name="android.intent.action.BOOT_COMPLETED" />
-                <category android:name="android.intent.category.DEFAULT" />
             </intent-filter>
         </receiver>
 

@@ -65,7 +65,7 @@
                 android:layout_marginTop="2dp"
                 android:background="@android:color/holo_red_dark"
                 android:padding="2dp"
-                android:text="ALARM"
+                android:text="@string/fire_alarm"
                 android:textColor="@android:color/white"
                 android:textSize="11sp"
                 android:textStyle="bold"
@@ -75,7 +75,8 @@
                 android:id="@+id/statusTv"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_centerInParent="true"
+                android:layout_below="@+id/text1"
+                android:layout_marginTop="4dp"
                 android:gravity="center"
                 android:textColor="@android:color/white"
                 android:textSize="12sp"
@@ -94,7 +95,7 @@
                     android:layout_width="70dp"
                     android:layout_height="36dp"
                     android:backgroundTint="#C62828"
-                    android:text="SOS"
+                    android:text="@string/btn_sos"
                     android:textColor="@android:color/white"
                     android:textSize="9sp" />
                 <Button
@@ -104,7 +105,7 @@
                     android:layout_height="36dp"
                     android:layout_marginStart="8dp"
                     android:backgroundTint="#2E7D32"
-                    android:text="OK"
+                    android:text="@string/btn_ok"
                     android:textColor="@android:color/white"
                     android:textSize="9sp" />
             </LinearLayout>
@@ -115,7 +116,7 @@
             android:id="@+id/bottom_action_drawer"
             android:layout_width="match_parent"
             android:layout_height="match_parent"
-            app:drawerTitle="OSD Profile"
+            app:drawerTitle="@string/drawer_title_profile"
             app:actionMenu="@menu/drawer_menu_profile" />
 
     </androidx.wear.widget.drawer.WearableDrawerLayout>
@@ -135,7 +136,7 @@
             <TextView
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:text="SSH Quick Config"
+                android:text="@string/ssh_quick_config"
                 android:textColor="@android:color/white"
                 android:textSize="10sp"
                 android:textStyle="bold" />
@@ -143,14 +144,14 @@
                 android:id="@+id/btn_drawer_ssh_config"
                 android:layout_width="match_parent"
                 android:layout_height="32dp"
-                android:text="Full Config"
+                android:text="@string/btn_full_config"
                 android:textSize="8sp" />
             <Button
                 android:id="@+id/btn_drawer_ssh_restart"
                 android:layout_width="match_parent"
                 android:layout_height="32dp"
                 android:layout_marginTop="4dp"
-                android:text="Reset Link"
+                android:text="@string/btn_reset_link"
                 android:backgroundTint="@android:color/holo_orange_dark"
                 android:textSize="8sp" />
         </LinearLayout>

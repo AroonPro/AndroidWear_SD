@@ -1,0 +1,48 @@
+<?xml version="1.0" encoding="utf-8"?>
+<androidx.wear.widget.BoxInsetLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="#121212"
+    android:padding="16dp">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:gravity="center"
+        android:orientation="vertical"
+        app:layout_boxedEdges="all">
+
+        <TextView
+            android:id="@+id/tv_title"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="GH AUTH"
+            android:textColor="#888888"
+            android:fontFamily="monospace"
+            android:textSize="9sp"
+            android:letterSpacing="0.2" />
+
+        <TextView
+            android:id="@+id/tv_url"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="github.com/login/device"
+            android:textColor="#AAAAAA"
+            android:fontFamily="sans-serif"
+            android:textSize="10sp"
+            android:layout_marginTop="4dp" />
+
+        <TextView
+            android:id="@+id/tv_auth_code"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="---- ----"
+            android:textColor="#00FF66"
+            android:fontFamily="monospace"
+            android:textSize="28sp"
+            android:textStyle="bold"
+            android:layout_marginTop="8dp" />
+
+    </LinearLayout>
+</androidx.wear.widget.BoxInsetLayout>

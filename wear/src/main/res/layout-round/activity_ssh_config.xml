@@ -9,7 +9,7 @@
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:orientation="vertical"
-        android:padding="16dp"
+        android:padding="24dp"
         android:gravity="center_horizontal">
 
         <TextView
@@ -19,6 +19,14 @@
             android:textColor="@android:color/white"
             android:textStyle="bold"
             android:textSize="14sp" />
+
+        <Button
+            android:id="@+id/btn_github_auth"
+            android:layout_width="match_parent"
+            android:layout_height="36dp"
+            android:text="GitHub Remote Setup"
+            android:textSize="9sp"
+            android:backgroundTint="@android:color/holo_green_dark" />
 
         <EditText
             android:id="@+id/edit_host"
@@ -33,7 +41,7 @@
             android:id="@+id/edit_port"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:hint="Port (22)"
+            android:hint="SSH Port (22)"
             android:textColor="@android:color/white"
             android:textSize="10sp"
             android:inputType="number" />
@@ -57,6 +65,15 @@
             android:inputType="textNoSuggestions" />
 
         <EditText
+            android:id="@+id/edit_adb_port"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:hint="ADB Port (Wireless Debug)"
+            android:textColor="@android:color/holo_orange_light"
+            android:textSize="10sp"
+            android:inputType="number" />
+
+        <EditText
             android:id="@+id/edit_log_path"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
@@ -78,7 +95,7 @@
             android:id="@+id/btn_wireless_debug"
             android:layout_width="match_parent"
             android:layout_height="36dp"
-            android:text="Wireless Debug Port"
+            android:text="Detect ADB Port"
             android:textSize="9sp"
             android:backgroundTint="@android:color/holo_orange_dark" />
 
@@ -104,7 +121,7 @@
             android:id="@+id/btn_import_key"
             android:layout_width="match_parent"
             android:layout_height="36dp"
-            android:text="Pick File (if available)"
+            android:text="Pick File"
             android:textSize="9sp"
             android:backgroundTint="@android:color/holo_blue_dark" />
 

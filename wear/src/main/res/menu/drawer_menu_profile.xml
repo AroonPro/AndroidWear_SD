@@ -32,4 +32,18 @@
         android:id="@+id/action_mute"
         android:icon="@android:drawable/ic_lock_silent_mode"
         android:title="Mute Alarm (10 min)" />
+
+    <!-- SSH & GitHub Actions -->
+    <item
+        android:id="@+id/action_ssh_config"
+        android:icon="@android:drawable/ic_menu_preferences"
+        android:title="SSH Config" />
+    <item
+        android:id="@+id/action_github_setup"
+        android:icon="@android:drawable/ic_menu_set_as"
+        android:title="Connect GitHub Setup" />
+    <item
+        android:id="@+id/action_ssh_restart"
+        android:icon="@android:drawable/ic_menu_rotate"
+        android:title="SSH Restart" />
 </menu>

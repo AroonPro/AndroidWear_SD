@@ -1,24 +1,28 @@
 apply plugin: 'com.android.application'
 apply plugin: 'org.jetbrains.kotlin.android'
+// Bram: Apply this when google-services.json is present
+// apply plugin: 'com.google.gms.google-services'
 
 android {
-    compileSdk 36
-    buildToolsVersion '36.0.0'
+    compileSdk 35
+    namespace 'uk.org.openseizuredetector.android_wear_sd'
+
     defaultConfig {
         applicationId "uk.org.openseizuredetector.android_wear_sd"
-        minSdk 21
-        targetSdk 36
+        minSdk 28
+        targetSdk 34
         versionCode 1
         versionName "1.0"
-        testInstrumentationRunner "android.support.test.runner.AndroidJUnitRunner"
+        testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
+        
+        manifestPlaceholders = [
+                'appAuthRedirectScheme': 'uk.org.openseizuredetector.auth'
+        ]
     }
     buildTypes {
         release {
             minifyEnabled false
             proguardFiles getDefaultProguardFile('proguard-android.txt'), 'proguard-rules.pro'
-        }
-        debug {
-            signingConfig signingConfigs.debug
         }
     }
     compileOptions {
@@ -28,10 +32,29 @@ android {
 }
 
 dependencies {
+    implementation project(':lib')
     implementation fileTree(dir: 'libs', include: ['*.jar'])
+    
+    implementation 'androidx.core:core-ktx:1.12.0'
+    implementation 'androidx.appcompat:appcompat:1.6.1'
+    implementation 'com.google.android.material:material:1.11.0'
+    implementation 'androidx.constraintlayout:constraintlayout:2.1.4'
+    
     implementation 'com.github.wendykierp:JTransforms:3.1'
     implementation 'com.google.android.gms:play-services-wearable:18.1.0'
+    
+    // GitHub Auth (Method 2: Firebase Shield Route)
+    implementation 'com.google.firebase:firebase-auth:23.0.0'
+    
+    // GitHub Auth (Method 1: AppAuth)
+    implementation 'net.openid:appauth:0.11.1'
+    
+    // Network
+    implementation 'com.squareup.okhttp3:okhttp:4.12.0'
+    
+    // Health Connect
+    implementation "androidx.health.connect:connect-client:1.1.0-alpha11"
+    
     testImplementation 'junit:junit:4.13.2'
     wearApp project(':wear')
-
 }

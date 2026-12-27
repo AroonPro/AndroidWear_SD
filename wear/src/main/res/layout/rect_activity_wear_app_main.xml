@@ -1,26 +1,123 @@
 <?xml version="1.0" encoding="utf-8"?>
-<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+<RelativeLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:orientation="vertical"
-    android:gravity="center"
-    android:background="@android:color/black"
+    android:background="@color/black"
+    android:padding="10dp"
     tools:context="uk.org.openseizuredetector.aw.AWSdMainActivity">
 
+    <!-- Status Header -->
     <TextView
-        android:id="@+id/text"
+        android:id="@+id/tv_status"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
-        android:textColor="@android:color/white"
-        android:text="@string/hello_square" />
+        android:layout_alignParentTop="true"
+        android:layout_centerHorizontal="true"
+        android:text="STATUS: OK"
+        android:textColor="@color/white"
+        android:textStyle="bold"
+        android:textSize="14sp" />
 
+    <!-- HR & SpO2 Row -->
+    <LinearLayout
+        android:id="@+id/ll_vitals"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_below="@id/tv_status"
+        android:layout_centerHorizontal="true"
+        android:orientation="horizontal"
+        android:layout_marginTop="5dp">
+
+        <TextView
+            android:id="@+id/tv_hr"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="HR: --"
+            android:textColor="#FF5252"
+            android:layout_marginEnd="10dp"
+            android:textSize="12sp" />
+
+        <TextView
+            android:id="@+id/tv_spo2"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="SpO2: --%"
+            android:textColor="#448AFF"
+            android:textSize="12sp" />
+    </LinearLayout>
+
+    <!-- Battery Info -->
+    <LinearLayout
+        android:id="@+id/ll_battery"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_below="@id/ll_vitals"
+        android:layout_centerHorizontal="true"
+        android:orientation="horizontal"
+        android:layout_marginTop="5dp">
+
+        <TextView
+            android:id="@+id/tv_batt_watch"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="W: --%"
+            android:textColor="#4CAF50"
+            android:layout_marginEnd="10dp"
+            android:textSize="11sp" />
+
+        <TextView
+            android:id="@+id/tv_batt_phone"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="P: --%"
+            android:textColor="#8BC34A"
+            android:textSize="11sp" />
+    </LinearLayout>
+
+    <!-- SSH Indicator -->
+    <TextView
+        android:id="@+id/tv_ssh_status"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_below="@id/ll_battery"
+        android:layout_centerHorizontal="true"
+        android:text="SSH: OFF"
+        android:textColor="#FFC107"
+        android:textSize="10sp"
+        android:layout_marginTop="2dp" />
+
+    <!-- Controls -->
     <Spinner
         android:id="@+id/profileSpinner"
+        android:layout_width="120dp"
+        android:layout_height="35dp"
+        android:layout_below="@id/tv_ssh_status"
+        android:layout_centerHorizontal="true"
+        android:layout_marginTop="5dp"
+        android:background="@android:drawable/btn_default" />
+
+    <LinearLayout
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
-        android:layout_marginTop="8dp"
-        android:background="@android:drawable/btn_default"
-        android:padding="10dp" />
+        android:layout_below="@id/profileSpinner"
+        android:layout_centerHorizontal="true"
+        android:orientation="horizontal"
+        android:layout_marginTop="5dp">
 
-</LinearLayout>
+        <Button
+            android:id="@+id/btn_ssh_relink"
+            android:layout_width="60dp"
+            android:layout_height="35dp"
+            android:text="LINK"
+            android:textSize="9sp"
+            android:padding="0dp" />
+
+        <Switch
+            android:id="@+id/switch_autostart"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="10dp" />
+    </LinearLayout>
+
+</RelativeLayout>

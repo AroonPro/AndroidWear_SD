@@ -49,4 +49,31 @@
     <string name="status_warning">WARNING</string>
     <string name="ssh_reset_msg">SSH: Resetting Link...</string>
     <string name="double_click_exit">Double click exit</string>
+
+    <!-- New UI Strings -->
+    <string name="status_prefix">"STATUS: "</string>
+    <string name="status_ok">OK</string>
+    <string name="status_warn">WARN</string>
+    <string name="status_alarm">ALARM</string>
+    <string name="hr_prefix">"HR: "</string>
+    <string name="spo2_label">"SpO2: "</string>
+    <string name="batt_watch_label">"W: "</string>
+    <string name="batt_phone_label">"P: "</string>
+    <string name="ssh_prefix">"SSH: "</string>
+    <string name="ssh_off">OFF</string>
+    <string name="ssh_on">ON</string>
+    <string name="btn_link">LINK</string>
+    <string name="btn_sos">SOS</string>
+    <string name="btn_ok">OK</string>
+    <string name="ssh_quick_config">SSH Quick Config</string>
+    <string name="btn_full_config">Full Config</string>
+    <string name="btn_reset_link">Reset Link</string>
+    <string name="not_found">Not Found</string>
+    <string name="internal_error">Internal Error</string>
+    <string name="alarm_accepted">Alarm Accepted</string>
+    <string name="ssh_config_applied">SSH Config Applied</string>
+    <string name="restarting_ssh">Restarting SSH...</string>
+    <string name="profile_prefix">"Profile: "</string>
+    <string name="osd_off">" (OSD OFF)"</string>
+    <string name="ml_on">" (ML ON)"</string>
 </resources>

@@ -1,0 +1,9 @@
+<resources>
+    <!-- British English Localisation -->
+    <string name="app_name">OSD Wear</string>
+    <string name="notification_channel_name">OSD Status</string>
+    <string name="status_warning">WARNING</string>
+    <string name="status_alarm">ALARM</string>
+    <string name="profile_standard">Standard Profile</string>
+    <string name="profile_sleep">Sleeping Mode</string>
+</resources>

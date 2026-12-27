@@ -1,17 +1,50 @@
 <?xml version="1.0" encoding="utf-8"?>
-<RelativeLayout xmlns:android="http://schemas.android.com/apk/res/android"
-    xmlns:tools="http://schemas.android.com/tools"
-    android:id="@+id/activity_phone_app_main"
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:paddingBottom="@dimen/activity_vertical_margin"
-    android:paddingLeft="@dimen/activity_horizontal_margin"
-    android:paddingRight="@dimen/activity_horizontal_margin"
-    android:paddingTop="@dimen/activity_vertical_margin"
-    tools:context="uk.org.openseizuredetector.android_wear_sd.PhoneAppMainActivity">
+    android:orientation="vertical"
+    android:gravity="center"
+    android:padding="16dp"
+    android:background="#F5F5F5">
+
+    <ImageView
+        android:layout_width="120dp"
+        android:layout_height="120dp"
+        android:src="@drawable/star_of_life_24x24"
+        android:contentDescription="Logo"
+        android:layout_marginBottom="24dp" />
 
     <TextView
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
-        android:text="Hello World!" />
-</RelativeLayout>
+        android:text="OSD Phone Gateway"
+        android:textSize="24sp"
+        android:textStyle="bold"
+        android:textColor="#333333" />
+
+    <TextView
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:text="Configure your Watch via GitHub Gist"
+        android:layout_marginBottom="32dp"
+        android:textColor="#666666" />
+
+    <Button
+        android:id="@+id/btn_github_connect"
+        android:layout_width="match_parent"
+        android:layout_height="60dp"
+        android:text="Connect GitHub &amp; Sync Watch"
+        android:textAllCaps="false"
+        android:textSize="16sp"
+        android:backgroundTint="#24292e"
+        android:textColor="#FFFFFF" />
+
+    <TextView
+        android:id="@+id/tv_phone_status"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="16dp"
+        android:text="Status: Ready"
+        android:textColor="#999999" />
+
+</LinearLayout>
