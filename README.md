@@ -31,6 +31,11 @@ The App contains the following major classes to provide the required functionali
 * Indroid studio select the "wear" module and run it - you should get a "hello world" message on the screen.
 
 
+## Latest changes (AroonPro)
+- 2026-12-28: Boundary/cleanup work in progress across OSD projects; alarm-cause/debug info improved in OSD core (value/threshold context) for false-positive analysis.
+- 2026-12-28: LiveData signalling groundwork added to reduce UI polling (service → UI observer path).
+- 2026-12-28: Sanitised hardcoded local endpoint/private defaults from source (config/placeholders instead).
+
 ## Licence
 All code is licenced under GPL Version 3, unless stated otherwise within the code.
 
