@@ -190,7 +190,7 @@ public class StartUpActivityWear extends AppCompatActivity implements View.OnCli
                 if (data.mO2Sat > 0) mStatusBuilder.append("  SpO2: ").append((int)data.mO2Sat).append("%");
                 
                 mStatusBuilder.append("\n").append(data.activeProfileName.toUpperCase())
-                        .append(" | ").append(data.alarmCause.toUpperCase())
+                        .append(" | CAUSE: ").append(data.alarmCause.toUpperCase())
                         .append("\nTHRESH: ").append(data.alarmThresh)
                         .append(" | TIME: ").append(data.alarmTime).append("s");
                 
