@@ -87,7 +87,7 @@ public class HealthConnectManager {
                         if (!records.isEmpty()) {
                             var samples = records.get(0).getSamples();
                             if (!samples.isEmpty()) {
-                                mService.mSdData.updateHR(samples.get(samples.size() - 1).getBeatsPerMinute());
+                                mService.mSdData.mHR = samples.get(samples.size() - 1).getBeatsPerMinute();
                             }
                         }
                     }

@@ -42,7 +42,7 @@ public class WearOffBodyManager implements OffBodyDetectSensor.OffBodyListener {
         } else {
             Log.w(TAG, LOG_NOT_AVAILABLE);
             // Fallback: Assume it is on body if detection is unsupported
-            mService.mSdData.mWatchOnBody = true;
+            mService.mWearSdData.mWatchOnBody = true;
         }
     }
 
@@ -61,7 +61,7 @@ public class WearOffBodyManager implements OffBodyDetectSensor.OffBodyListener {
     @Override
     public void onOffBodyStateChanged(boolean onBody) {
         Log.i(TAG, LOG_STATE_CHANGE + onBody);
-        mService.mSdData.mWatchOnBody = onBody;
+        mService.mWearSdData.mWatchOnBody = onBody;
         // Notify the service that data has changed
         mService.onSdDataReceived(mService.mSdData);
     }

@@ -132,7 +132,7 @@ public class SamsungHealthManager {
                     if (colIndex >= 0) {
                         float hr = cursor.getFloat(colIndex);
                         if (hr > 0) {
-                            mService.mSdData.updateHR(hr);
+                            mService.mSdData.mHR = hr;
                             mService.onSdDataReceived(mService.mSdData);
                         }
                     }

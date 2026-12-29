@@ -171,10 +171,10 @@ public class StartUpActivityWear extends AppCompatActivity implements View.OnCli
         }
 
         if (mTimeTv != null) mTimeTv.setText(mTimeFormat.format(new Date()));
-        if (mStatusDot != null) mStatusDot.setBackgroundResource(data.sshActive ? android.R.drawable.presence_online : android.R.drawable.presence_invisible);
+        if (mStatusDot != null) mStatusDot.setBackgroundResource(((data instanceof WearSdData) && ((WearSdData)data).sshActive) ? android.R.drawable.presence_online : android.R.drawable.presence_invisible);
 
         if (mVersionTv != null) {
-            mVersionTv.setTextColor(data.sshActive ? 0xFF00FF00 : 0xFF888888);
+            mVersionTv.setTextColor(((data instanceof WearSdData) && ((WearSdData)data).sshActive) ? 0xFF00FF00 : 0xFF888888);
         }
 
         boolean inAlarmOrWarning = data.alarmState >= 1;
@@ -183,13 +183,14 @@ public class StartUpActivityWear extends AppCompatActivity implements View.OnCli
             if (mTextView != null) {
                 mTextView.setTextSize(TypedValue.COMPLEX_UNIT_SP, 14);
                 mStatusBuilder.setLength(0);
-                String heartIcon = data.mWatchOnBody ? mHeartOk : mHeartOff;
-                String hrVal = String.valueOf((int)data.mHr);
+                String heartIcon = ((data instanceof WearSdData) && ((WearSdData)data).mWatchOnBody) ? mHeartOk : mHeartOff;
+                String hrVal = String.valueOf((int)data.mHR);
                 
                 mStatusBuilder.append(heartIcon).append(hrVal);
                 if (data.mO2Sat > 0) mStatusBuilder.append("  SpO2: ").append((int)data.mO2Sat).append("%");
                 
-                mStatusBuilder.append("\n").append(data.activeProfileName.toUpperCase())
+                String activeProfileName = (data instanceof WearSdData && ((WearSdData) data).activeProfileName != null) ? ((WearSdData) data).activeProfileName : "";
+                mStatusBuilder.append("\n").append(activeProfileName.toUpperCase())
                         .append(" | CAUSE: ").append(data.alarmCause.toUpperCase())
                         .append("\nTHRESH: ").append(data.alarmThresh)
                         .append(" | TIME: ").append(data.alarmTime).append("s");
@@ -218,29 +219,31 @@ public class StartUpActivityWear extends AppCompatActivity implements View.OnCli
             if (mTextView != null) {
                 mTextView.setTextSize(TypedValue.COMPLEX_UNIT_SP, 12);
                 mStatusBuilder.setLength(0);
-                String heartIcon = data.mWatchOnBody ? mHeartOk : mHeartOff;
-                String hrVal = String.valueOf((int)data.mHr);
+                String heartIcon = ((data instanceof WearSdData) && ((WearSdData)data).mWatchOnBody) ? mHeartOk : mHeartOff;
+                String hrVal = String.valueOf((int)data.mHR);
                 
                 mStatusBuilder.append(heartIcon).append(hrVal);
+                WearSdData wearData = (data instanceof WearSdData) ? (WearSdData) data : null;
+                String activeProfileName = (wearData != null && wearData.activeProfileName != null) ? wearData.activeProfileName : "";
                 if (data.mO2Sat > 0) mStatusBuilder.append("  ").append(mSpO2).append((int)data.mO2Sat).append(mPct);
-                if (data.mIsCharging) mStatusBuilder.append(" ").append(mCharge);
+                if (wearData != null && wearData.mIsCharging) mStatusBuilder.append(" ").append(mCharge);
                 
                 mStatusBuilder.append("\n").append(mBatt).append((int)data.batteryPc).append(mPct)
                         .append(" | ").append(mPhone).append((int)data.phoneBatteryPc).append(mPct)
                         .append(data.mPhoneIsCharging ? mCharge : "");
                 
-                if (data.activeProfileName != null && !data.activeProfileName.isEmpty()) {
-                    mStatusBuilder.append("\n[").append(data.activeProfileName).append("]");
+                if (!activeProfileName.isEmpty()) {
+                    mStatusBuilder.append("\n[").append(activeProfileName).append("]");
                 }
 
-                if (data.externalIp != null && !data.externalIp.isEmpty()) {
-                    mStatusBuilder.append("\nIP: ").append(data.externalIp).append(" [").append(data.gistAck).append("]");
+                if (wearData != null && wearData.externalIp != null && !wearData.externalIp.isEmpty()) {
+                    mStatusBuilder.append("\nIP: ").append(wearData.externalIp).append(" [").append(wearData.gistAck).append("]");
                 }
 
                 SpannableString ss = new SpannableString(mStatusBuilder.toString());
                 
                 int hrColor = 0xFFFFFFFF;
-                if (mSettingsManager != null && data.mHr > mSettingsManager.getMaxHrFormula()) hrColor = 0xFFFF5252;
+                if (mSettingsManager != null && data.mHR > mSettingsManager.getMaxHrFormula()) hrColor = 0xFFFF5252;
                 ss.setSpan(new ForegroundColorSpan(hrColor), 0, heartIcon.length() + hrVal.length(), Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
                 
                 Pattern numPattern = Pattern.compile("\\d+");

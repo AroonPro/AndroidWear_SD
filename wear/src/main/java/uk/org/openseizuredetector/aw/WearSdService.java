@@ -80,6 +80,8 @@ public class WearSdService extends SdServer implements SensorEventListener {
     private static final MediaType JSON_MEDIA_TYPE = MediaType.parse("application/json");
     
     public static final MutableLiveData<SdData> dataLiveData = new MutableLiveData<>();
+    final WearSdData mWearSdData = new WearSdData();
+    private Intent mTargetActivityIntent;
     
     private SeizureDetector mLocalSeizureDetector;
     private HealthConnectManager mHealthConnectManager;
@@ -106,7 +108,7 @@ public class WearSdService extends SdServer implements SensorEventListener {
             int scale = intent.getIntExtra(BatteryManager.EXTRA_SCALE, -1);
             int status = intent.getIntExtra(BatteryManager.EXTRA_STATUS, -1);
             mSdData.batteryPc = (long) ((level / (float) scale) * 100);
-            mSdData.mIsCharging = (status == BatteryManager.BATTERY_STATUS_CHARGING || status == BatteryManager.BATTERY_STATUS_FULL);
+            mWearSdData.mIsCharging = (status == BatteryManager.BATTERY_STATUS_CHARGING || status == BatteryManager.BATTERY_STATUS_FULL);
             onSdDataReceived(mSdData);
         }
     };
@@ -171,16 +173,16 @@ public class WearSdService extends SdServer implements SensorEventListener {
 
     @Override
     public void updateExternalIp(String newIp) {
-        if (newIp == null || newIp.equals(mSdData.externalIp)) return;
-        mSdData.externalIp = newIp;
-        mSdData.gistAck = STATUS_UPDATING;
+        if (newIp == null || newIp.equals(mWearSdData.externalIp)) return;
+        mWearSdData.externalIp = newIp;
+        mWearSdData.gistAck = STATUS_UPDATING;
         onSdDataReceived(mSdData);
 
         String token = mSettingsManager.getGitHubToken();
         String gistId = mSettingsManager.getIpGistId();
 
         if (token == null || gistId == null) {
-            mSdData.gistAck = STATUS_NO_AUTH;
+            mWearSdData.gistAck = STATUS_NO_AUTH;
             onSdDataReceived(mSdData);
             return;
         }
@@ -244,12 +246,12 @@ public class WearSdService extends SdServer implements SensorEventListener {
                         Log.i(TAG, "Gist sync complete. Waiting for 'active' status...");
                         waitForGistAck(gistId, token);
                     } else {
-                        mSdData.gistAck = STATUS_UPDATE_FAIL;
+                        mWearSdData.gistAck = STATUS_UPDATE_FAIL;
                         onSdDataReceived(mSdData);
                     }
                 }
             } catch (Exception e) {
-                mSdData.gistAck = STATUS_ERROR;
+                mWearSdData.gistAck = STATUS_ERROR;
                 onSdDataReceived(mSdData);
             }
         });
@@ -261,7 +263,7 @@ public class WearSdService extends SdServer implements SensorEventListener {
             @Override
             public void run() {
                 if (attempts++ > 60) {
-                    mSdData.gistAck = STATUS_ACK_TIMEOUT;
+                    mWearSdData.gistAck = STATUS_ACK_TIMEOUT;
                     onSdDataReceived(mSdData);
                     return;
                 }
@@ -284,7 +286,7 @@ public class WearSdService extends SdServer implements SensorEventListener {
                             
                             if (VAL_ACTIVE.equalsIgnoreCase(status)) {
                                 Log.i(TAG, "Gist status is 'active'. Restarting SSH tunnel.");
-                                mSdData.gistAck = STATUS_ACK_RECEIVED;
+                                mWearSdData.gistAck = STATUS_ACK_RECEIVED;
                                 onSdDataReceived(mSdData);
                                 mHandler.post(() -> forceRestartSshTunnel());
                                 return;
@@ -302,7 +304,7 @@ public class WearSdService extends SdServer implements SensorEventListener {
         if (event.sensor.getType() == Sensor.TYPE_HEART_RATE) {
             float hr = event.values[0];
             if (hr > 0) {
-                mSdData.updateHR(hr);
+                mSdData.mHR = hr;
                 onSdDataReceived(mSdData);
             }
         }
@@ -336,7 +338,6 @@ public class WearSdService extends SdServer implements SensorEventListener {
     @Override
     protected SdDataSource createDataSource() {
         if (mIsWear) {
-            mSdDataSourceName = "AndroidWear";
             return new SdDataSourceAw(mAttributedContext, mHandler, this);
         }
         return null; 
@@ -348,14 +349,13 @@ public class WearSdService extends SdServer implements SensorEventListener {
             mSdData.copyFrom(sdData);
         }
         
-        mSdData.sshActive = isSshActive();
-        mSdData.isStandalone = mSdData.sshActive;
+        mWearSdData.sshActive = isSshActive();
 
         if (mSettingsManager != null) {
             List<Profile> profiles = mSettingsManager.getProfiles();
             int index = mSettingsManager.getSelectedProfileIndex();
             if (index >= 0 && index < profiles.size()) {
-                mSdData.activeProfileName = profiles.get(index).name;
+                mWearSdData.activeProfileName = profiles.get(index).name;
             }
         }
 
@@ -364,14 +364,54 @@ public class WearSdService extends SdServer implements SensorEventListener {
                 int newState = mLocalSeizureDetector.processData(mSdData);
                 mHandler.post(() -> {
                     mSdData.alarmState = newState;
-                    dataLiveData.postValue(mSdData);
+                    mWearSdData.copyFrom(mSdData);
+                    mWearSdData.sshActive = isSshActive();
+                    dataLiveData.postValue(mWearSdData);
                 });
+            } else {
+                mWearSdData.copyFrom(mSdData);
+                dataLiveData.postValue(mWearSdData);
             }
         });
         
-        if (mSdData.sshActive && mSdDataSource instanceof SdDataSourceAw) {
-            ((SdDataSourceAw) mSdDataSource).broadcastStatus(true);
-        }
+        // SdDataSourceAw broadcast hook not present in current core API.
+    }
+
+    @Override
+    protected int getNotificationTitleResId() { return 0; }
+    @Override
+    protected int getNotificationChannelNameResId() { return 0; }
+    @Override
+    protected int getSmsAlertPrefixResId() { return 0; }
+    @Override
+    protected int getMidnightLogTagResId() { return 0; }
+    @Override
+    protected int getConnectedResId() { return 0; }
+    @Override
+    protected int getDisconnectedResId() { return 0; }
+    @Override
+    public void alarmBeep() { }
+    @Override
+    public void warningBeep() { }
+
+    @Override
+    protected void onForensicUpdate(SdData data) {
+        // Wear UI/data flow is driven via dataLiveData in onSdDataReceived.
+    }
+
+    @Override
+    public void raiseManualAlarm() {
+        // Manual alarm trigger is not wired on this wear build yet.
+    }
+
+    @Override
+    public void sendFalseAlarmSMS() {
+        // SMS not supported on wear build.
+    }
+
+    @Override
+    public void sendSMSAlarm() {
+        // SMS not supported on wear build.
     }
 
     @Override
@@ -400,7 +440,7 @@ public class WearSdService extends SdServer implements SensorEventListener {
         mSshClient.connectAndUploadConfig(config, false, (success, message) -> {
             if (success) {
                 Log.i(TAG, "SSH Connection established.");
-                mSdData.sshActive = true;
+                mWearSdData.sshActive = true;
                 mSshRetryDelaySeconds = 10;
                 onSdDataReceived(mSdData);
             } else {

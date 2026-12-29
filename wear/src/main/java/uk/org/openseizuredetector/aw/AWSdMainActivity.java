@@ -128,7 +128,7 @@ public class AWSdMainActivity extends Activity {
                 mTvStatus.setTextColor(color);
             }
             if (mTvHr != null) {
-                mTvHr.setText(getString(R.string.hr_prefix) + (int)data.mHr);
+                mTvHr.setText(getString(R.string.hr_prefix) + (int)data.mHR);
                 int hrColor = COLOR_WHITE;
                 if (data.alarmState == 1) hrColor = COLOR_AMBER;
                 if (data.alarmState >= 2) hrColor = COLOR_RED;
@@ -145,8 +145,8 @@ public class AWSdMainActivity extends Activity {
             if (mTvBattWatch != null) mTvBattWatch.setText(getString(R.string.batt_watch_label) + data.batteryPc + getString(R.string.status_pct));
             if (mTvBattPhone != null) mTvBattPhone.setText(getString(R.string.batt_phone_label) + data.phoneBatteryPc + getString(R.string.status_pct));
             if (mTvSshStatus != null) {
-                mTvSshStatus.setText(getString(R.string.ssh_prefix) + (data.sshActive ? getString(R.string.ssh_on) : getString(R.string.ssh_off)));
-                mTvSshStatus.setTextColor(data.sshActive ? COLOR_GREEN : COLOR_AMBER);
+                mTvSshStatus.setText(getString(R.string.ssh_prefix) + (((data instanceof WearSdData) && ((WearSdData)data).sshActive) ? getString(R.string.ssh_on) : getString(R.string.ssh_off)));
+                mTvSshStatus.setTextColor(((data instanceof WearSdData) && ((WearSdData)data).sshActive) ? COLOR_GREEN : COLOR_AMBER);
             }
         });
     }
