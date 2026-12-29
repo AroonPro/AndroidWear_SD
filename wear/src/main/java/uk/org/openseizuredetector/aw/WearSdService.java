@@ -49,6 +49,13 @@ import okhttp3.Request;
 import okhttp3.RequestBody;
 import okhttp3.Response;
 
+import com.google.android.gms.tasks.Tasks;
+import com.google.android.gms.wearable.MessageClient;
+import com.google.android.gms.wearable.Node;
+import com.google.android.gms.wearable.Wearable;
+import java.nio.ByteBuffer;
+import java.nio.ByteOrder;
+
 /**
  * WearSdService - Master Service for Wear OS.
  * Handles sensor data collection, local seizure detection, and external Gist synchronization.
@@ -99,7 +106,10 @@ public class WearSdService extends SdServer implements SensorEventListener {
     private final Handler mSshHandler = new Handler(Looper.getMainLooper());
     private int mSshRetryDelaySeconds = 10;
     private int mSensorUpdateCounter = 0;
+    private MessageClient mMessageClient;
     private static final int SSH_CHECK_INTERVAL = 100;
+    private static final String PATH_ACCEL_DATA_BIN = "/osd/accel_bin";
+    private static final String PATH_HR_DATA = "/osd/hr_data";
     private boolean mHasHrSensor = false;
     private boolean mHasO2Sensor = false;
 
@@ -334,6 +344,7 @@ public class WearSdService extends SdServer implements SensorEventListener {
 
     @Override
     protected void onCreateInternal() {
+        mMessageClient = Wearable.getMessageClient(getApplicationContext());
         mSdDataSource = createDataSource();
         if (mSdDataSource != null) {
             mSdDataSource.mSdData = this.mSdData;
@@ -380,7 +391,37 @@ public class WearSdService extends SdServer implements SensorEventListener {
             }
         });
         
-        // SdDataSourceAw broadcast hook not present in current core API.
+        sendPhoneData(mSdData);
+    }
+
+    private void sendPhoneData(final SdData sdData) {
+        if (mMessageClient == null || sdData == null) return;
+        try {
+            final int n = Math.max(0, Math.min(sdData.mNsamp, sdData.rawData3D.length / 3));
+            final byte[] accelBytes = new byte[n * 3 * 2];
+            ByteBuffer bb = ByteBuffer.wrap(accelBytes).order(ByteOrder.LITTLE_ENDIAN);
+            for (int i = 0; i < n * 3; i++) {
+                double v = sdData.rawData3D[i];
+                if (v > Short.MAX_VALUE) v = Short.MAX_VALUE;
+                if (v < Short.MIN_VALUE) v = Short.MIN_VALUE;
+                bb.putShort((short) Math.round(v));
+            }
+            final byte[] hrBytes = ByteBuffer.allocate(4).order(ByteOrder.LITTLE_ENDIAN).putInt((int) Math.round(sdData.mHR)).array();
+
+            mAlgExecutor.execute(() -> {
+                try {
+                    List<Node> nodes = Tasks.await(Wearable.getNodeClient(getApplicationContext()).getConnectedNodes());
+                    for (Node node : nodes) {
+                        mMessageClient.sendMessage(node.getId(), PATH_ACCEL_DATA_BIN, accelBytes);
+                        mMessageClient.sendMessage(node.getId(), PATH_HR_DATA, hrBytes);
+                    }
+                } catch (Exception e) {
+                    Log.w(TAG, "sendPhoneData failed: " + e.getMessage());
+                }
+            });
+        } catch (Exception e) {
+            Log.w(TAG, "sendPhoneData prep failed: " + e.getMessage());
+        }
     }
 
     @Override
