@@ -32,9 +32,18 @@ public class HealthConnectManager {
     private ScheduledExecutorService mExecutor;
     private boolean mIsEnabled = false;
 
+    private final boolean mEnableHr;
+    private final boolean mEnableO2;
+
     public HealthConnectManager(Context context, WearSdService service) {
+        this(context, service, true, true);
+    }
+
+    public HealthConnectManager(Context context, WearSdService service, boolean enableHr, boolean enableO2) {
         mContext = context;
         mService = service;
+        mEnableHr = enableHr;
+        mEnableO2 = enableO2;
         try {
             if (HealthConnectClient.getSdkStatus(context) == HealthConnectClient.SDK_AVAILABLE) {
                 mHealthConnectClient = HealthConnectClient.getOrCreate(context);
@@ -63,31 +72,35 @@ public class HealthConnectManager {
                     Instant now = Instant.now();
                     Instant start = now.minus(Duration.ofMinutes(5));
 
-                    // 1. Poll SpO2
-                    Object o2Result = mHealthConnectClient.readRecords(new ReadRecordsRequest<>(
-                        JvmClassMappingKt.getKotlinClass(OxygenSaturationRecord.class),
-                        TimeRangeFilter.between(start, now), Collections.emptySet(), false, 1, null
-                    ), continuation);
+                    // 1. Poll SpO2 (non-proprietary fallback)
+                    if (mEnableO2) {
+                        Object o2Result = mHealthConnectClient.readRecords(new ReadRecordsRequest<>(
+                            JvmClassMappingKt.getKotlinClass(OxygenSaturationRecord.class),
+                            TimeRangeFilter.between(start, now), Collections.emptySet(), false, 1, null
+                        ), continuation);
 
-                    if (o2Result instanceof ReadRecordsResponse) {
-                        var records = ((ReadRecordsResponse<OxygenSaturationRecord>) o2Result).getRecords();
-                        if (!records.isEmpty()) {
-                            mService.mSdData.mO2Sat = records.get(0).getPercentage().getValue();
+                        if (o2Result instanceof ReadRecordsResponse) {
+                            var records = ((ReadRecordsResponse<OxygenSaturationRecord>) o2Result).getRecords();
+                            if (!records.isEmpty()) {
+                                mService.mSdData.mO2Sat = records.get(0).getPercentage().getValue();
+                            }
                         }
                     }
 
                     // 2. Poll Heart Rate
-                    Object hrResult = mHealthConnectClient.readRecords(new ReadRecordsRequest<>(
-                        JvmClassMappingKt.getKotlinClass(HeartRateRecord.class),
-                        TimeRangeFilter.between(start, now), Collections.emptySet(), false, 1, null
-                    ), continuation);
+                    if (mEnableHr) {
+                        Object hrResult = mHealthConnectClient.readRecords(new ReadRecordsRequest<>(
+                            JvmClassMappingKt.getKotlinClass(HeartRateRecord.class),
+                            TimeRangeFilter.between(start, now), Collections.emptySet(), false, 1, null
+                        ), continuation);
 
-                    if (hrResult instanceof ReadRecordsResponse) {
-                        var records = ((ReadRecordsResponse<HeartRateRecord>) hrResult).getRecords();
-                        if (!records.isEmpty()) {
-                            var samples = records.get(0).getSamples();
-                            if (!samples.isEmpty()) {
-                                mService.mSdData.mHR = samples.get(samples.size() - 1).getBeatsPerMinute();
+                        if (hrResult instanceof ReadRecordsResponse) {
+                            var records = ((ReadRecordsResponse<HeartRateRecord>) hrResult).getRecords();
+                            if (!records.isEmpty()) {
+                                var samples = records.get(0).getSamples();
+                                if (!samples.isEmpty()) {
+                                    mService.mSdData.mHR = samples.get(samples.size() - 1).getBeatsPerMinute();
+                                }
                             }
                         }
                     }

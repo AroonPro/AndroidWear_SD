@@ -100,6 +100,8 @@ public class WearSdService extends SdServer implements SensorEventListener {
     private int mSshRetryDelaySeconds = 10;
     private int mSensorUpdateCounter = 0;
     private static final int SSH_CHECK_INTERVAL = 100;
+    private boolean mHasHrSensor = false;
+    private boolean mHasO2Sensor = false;
 
     private final BroadcastReceiver mBatteryReceiver = new BroadcastReceiver() {
         @Override
@@ -157,12 +159,16 @@ public class WearSdService extends SdServer implements SensorEventListener {
         }
         
         Sensor hr = mSensorManager.getDefaultSensor(Sensor.TYPE_HEART_RATE);
+        mHasHrSensor = hr != null;
         if (hr != null) {
             mSensorManager.registerListener(this, hr, SensorManager.SENSOR_DELAY_NORMAL);
-        } else {
-            mHealthConnectManager = new HealthConnectManager(mAttributedContext, this);
-            mHealthConnectManager.start();
         }
+
+        // Health Connect fallback for HR/SpO2 when direct sensors are missing or incomplete.
+        // (Direct SpO2 sensor type varies by vendor; Health Connect is the non-proprietary path.)
+        mHasO2Sensor = false;
+        mHealthConnectManager = new HealthConnectManager(mAttributedContext, this, !mHasHrSensor, true);
+        mHealthConnectManager.start();
     }
 
     public void requestSamsungPermissions(Activity activity) {
