@@ -10,7 +10,7 @@ repositories {
 }
 
 android {
-    namespace 'uk.org.openseizuredetector.openseizuredetector'
+    namespace 'uk.org.openseizuredetector'
     compileSdk 35
 
     defaultConfig {
