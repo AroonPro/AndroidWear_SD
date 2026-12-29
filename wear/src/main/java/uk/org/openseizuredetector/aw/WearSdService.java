@@ -107,6 +107,13 @@ public class WearSdService extends SdServer implements SensorEventListener {
     private int mSshRetryDelaySeconds = 10;
     private int mSensorUpdateCounter = 0;
     private MessageClient mMessageClient;
+    private byte[] mAccelBytesA = new byte[0];
+    private byte[] mAccelBytesB = new byte[0];
+    private boolean mAccelBufToggle = false;
+    private final byte[] mHrBytesA = new byte[4];
+    private final byte[] mHrBytesB = new byte[4];
+    private final ByteBuffer mHrBufferA = ByteBuffer.wrap(mHrBytesA).order(ByteOrder.LITTLE_ENDIAN);
+    private final ByteBuffer mHrBufferB = ByteBuffer.wrap(mHrBytesB).order(ByteOrder.LITTLE_ENDIAN);
     private static final int SSH_CHECK_INTERVAL = 100;
     private static final String PATH_ACCEL_DATA_BIN = "/osd/accel_bin";
     private static final String PATH_HR_DATA = "/osd/hr_data";
@@ -398,7 +405,14 @@ public class WearSdService extends SdServer implements SensorEventListener {
         if (mMessageClient == null || sdData == null) return;
         try {
             final int n = Math.max(0, Math.min(sdData.mNsamp, sdData.rawData3D.length / 3));
-            final byte[] accelBytes = new byte[n * 3 * 2];
+            final int needed = n * 3 * 2;
+            final boolean useA = mAccelBufToggle;
+            mAccelBufToggle = !mAccelBufToggle;
+            byte[] accelBytes = useA ? mAccelBytesA : mAccelBytesB;
+            if (accelBytes.length != needed) {
+                accelBytes = new byte[needed];
+                if (useA) mAccelBytesA = accelBytes; else mAccelBytesB = accelBytes;
+            }
             ByteBuffer bb = ByteBuffer.wrap(accelBytes).order(ByteOrder.LITTLE_ENDIAN);
             for (int i = 0; i < n * 3; i++) {
                 double v = sdData.rawData3D[i];
@@ -406,13 +420,17 @@ public class WearSdService extends SdServer implements SensorEventListener {
                 if (v < Short.MIN_VALUE) v = Short.MIN_VALUE;
                 bb.putShort((short) Math.round(v));
             }
-            final byte[] hrBytes = ByteBuffer.allocate(4).order(ByteOrder.LITTLE_ENDIAN).putInt((int) Math.round(sdData.mHR)).array();
+            final byte[] hrBytes = useA ? mHrBytesA : mHrBytesB;
+            final ByteBuffer hrBuf = useA ? mHrBufferA : mHrBufferB;
+            hrBuf.clear();
+            hrBuf.putInt((int) Math.round(sdData.mHR));
+            final byte[] sendAccel = accelBytes;
 
             mAlgExecutor.execute(() -> {
                 try {
                     List<Node> nodes = Tasks.await(Wearable.getNodeClient(getApplicationContext()).getConnectedNodes());
                     for (Node node : nodes) {
-                        mMessageClient.sendMessage(node.getId(), PATH_ACCEL_DATA_BIN, accelBytes);
+                        mMessageClient.sendMessage(node.getId(), PATH_ACCEL_DATA_BIN, sendAccel);
                         mMessageClient.sendMessage(node.getId(), PATH_HR_DATA, hrBytes);
                     }
                 } catch (Exception e) {
